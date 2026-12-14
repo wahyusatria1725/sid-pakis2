@@ -1,0 +1,363 @@
+@extends('layouts.public')
+
+@section('title', 'Panel Administrasi Desa Pakis')
+
+@section('content')
+<div class="bg-zinc-950 text-white py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Back-Office Pemerintahan</span>
+            <h1 class="font-serif-title text-2xl sm:text-3xl font-bold mt-1">Panel Administrasi Desa Pakis</h1>
+            <p class="text-xs text-zinc-400 mt-1">{{ auth()->user()->name }} • Peran: {{ strtoupper(auth()->user()->role) }} • Kode Wilayah 33.18.19.2004</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('profile.edit') }}" class="bg-zinc-900 border border-zinc-700 hover:border-white text-white px-4 py-2.5 rounded-full text-xs font-bold transition">Profil Akun</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-full text-xs font-bold transition">Keluar Sistem</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="{ tab: 'surat', filterSurat: 'semua', cariSurat: '', filterAdu: 'semua' }">
+    <!-- 4 Kartu Ringkasan -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm cursor-pointer hover:border-amber-400 transition" @click="tab = 'warga'">
+            <div class="text-xs font-semibold text-zinc-500">Akun Menunggu Cek NIK</div>
+            <div class="text-3xl font-extrabold text-amber-600 mt-1">{{ $stats['warga_pending'] }}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm cursor-pointer hover:border-red-400 transition" @click="tab = 'surat'">
+            <div class="text-xs font-semibold text-zinc-500">Permohonan Surat Aktif</div>
+            <div class="text-3xl font-extrabold text-red-600 mt-1">{{ $stats['surat_masuk'] }}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm cursor-pointer hover:border-zinc-400 transition" @click="tab = 'pengaduan'">
+            <div class="text-xs font-semibold text-zinc-500">Pengaduan Belum Selesai</div>
+            <div class="text-3xl font-extrabold text-zinc-900 mt-1">{{ $stats['pengaduan_baru'] }}</div>
+        </div>
+        <div class="bg-zinc-900 text-white p-5 rounded-2xl shadow-sm cursor-pointer hover:bg-zinc-800 transition" @click="tab = 'penduduk'">
+            <div class="text-xs font-semibold text-zinc-400">Database Penduduk</div>
+            <div class="text-3xl font-extrabold text-white mt-1">{{ number_format($stats['total_penduduk']) }}</div>
+        </div>
+    </div>
+
+    <!-- Navigasi Pill Tab Admin -->
+    <div class="flex flex-wrap gap-2 mb-6 text-xs font-bold">
+        <button type="button" @click="tab = 'surat'" :class="tab === 'surat' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-5 py-2.5 rounded-full transition">1. Layanan Surat ({{ $suratList->count() }})</button>
+        <button type="button" @click="tab = 'warga'" :class="tab === 'warga' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-5 py-2.5 rounded-full transition">2. Verifikasi NIK Warga ({{ $wargaList->count() }})</button>
+        <button type="button" @click="tab = 'pengaduan'" :class="tab === 'pengaduan' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-5 py-2.5 rounded-full transition">3. Pengaduan Privat ({{ $pengaduanList->count() }})</button>
+        <button type="button" @click="tab = 'penduduk'" :class="tab === 'penduduk' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-5 py-2.5 rounded-full transition">4. Data &amp; Import Penduduk</button>
+        <button type="button" @click="tab = 'publikasi'" :class="tab === 'publikasi' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-5 py-2.5 rounded-full transition">5. Berita, APBDes &amp; UMKM</button>
+    </div>
+
+    <!-- TAB 1: MANAJEMEN SURAT -->
+    <div x-show="tab === 'surat'" class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="font-bold text-lg text-zinc-900">Antrean Pengajuan Surat Warga</h2>
+            <div class="flex flex-wrap gap-2">
+                <input type="text" x-model="cariSurat" placeholder="Cari nama / NIK pemohon..." class="border-zinc-300 rounded-xl text-xs focus:border-red-600 focus:ring-red-600">
+                <select x-model="filterSurat" class="border-zinc-300 rounded-xl text-xs font-semibold focus:border-red-600 focus:ring-red-600">
+                    <option value="semua">Semua Status</option>
+                    <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+                    <option value="sedang_diproses">Sedang Diproses</option>
+                    <option value="siap_diambil">Siap Diambil</option>
+                    <option value="sudah_diambil">Sudah Diambil</option>
+                    <option value="ditolak">Ditolak</option>
+                </select>
+            </div>
+        </div>
+
+        @forelse($suratList as $s)
+            <div
+                x-show="(filterSurat === 'semua' || filterSurat === @js($s->status)) && (@js(strtolower(($s->user->name ?? '') . ' ' . ($s->user->nik ?? '') . ' ' . ($s->jenisSurat->nama_surat ?? '')))).includes(cariSurat.toLowerCase())"
+                class="border border-zinc-200 rounded-2xl p-5 flex flex-col lg:flex-row justify-between gap-5"
+            >
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase bg-red-50 text-red-600 px-2.5 py-0.5 rounded-full">{{ $s->jenisSurat->nama_surat }}</span>
+                        @if($s->nomor_surat)
+                            <span class="text-[11px] font-mono bg-zinc-100 text-zinc-700 px-2.5 py-0.5 rounded-full">{{ $s->nomor_surat }}</span>
+                        @endif
+                    </div>
+                    <div class="font-bold text-base text-zinc-900">{{ $s->user->name }}</div>
+                    <div class="text-xs text-zinc-500">
+                        NIK: <strong class="text-zinc-800">{{ $s->user->nik }}</strong>
+                        • No. KK: {{ $s->user->no_kk }}
+                        • WA: {{ $s->user->no_wa ?? '-' }}
+                    </div>
+                    <div class="text-sm text-zinc-700 pt-1">Keperluan: {{ $s->keperluan }}</div>
+                    @if(!empty($s->data_tambahan['keterangan_tambahan']))
+                        <div class="text-xs text-zinc-500">Keterangan Tambahan: {{ $s->data_tambahan['keterangan_tambahan'] }}</div>
+                    @endif
+                    <div class="flex flex-wrap gap-4 pt-1">
+                        @if($s->user->foto_ktp_kk)
+                            <a href="{{ asset('storage/' . $s->user->foto_ktp_kk) }}" target="_blank" class="text-xs font-bold text-red-600 hover:underline">Cek Foto KTP/KK &rarr;</a>
+                        @endif
+                        @if($s->lampiran_syarat)
+                            <a href="{{ asset('storage/' . $s->lampiran_syarat) }}" target="_blank" class="text-xs font-bold text-blue-600 hover:underline">Unduh Lampiran Syarat &rarr;</a>
+                        @endif
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.surat.update', $s) }}" method="POST" class="flex flex-col gap-2.5 min-w-[290px]">
+                    @csrf @method('PATCH')
+                    <select name="status" class="border-zinc-300 rounded-xl text-xs font-bold focus:border-red-600 focus:ring-red-600">
+                        <option value="menunggu_verifikasi" @selected($s->status === 'menunggu_verifikasi')>Menunggu Verifikasi</option>
+                        <option value="sedang_diproses" @selected($s->status === 'sedang_diproses')>Sedang Diproses (NIK Valid)</option>
+                        <option value="siap_diambil" @selected($s->status === 'siap_diambil')>Siap Diambil di Balai Desa</option>
+                        <option value="sudah_diambil" @selected($s->status === 'sudah_diambil')>Sudah Diambil Warga</option>
+                        <option value="ditolak" @selected($s->status === 'ditolak')>Tolak Pengajuan</option>
+                    </select>
+                    <input type="text" name="nomor_surat" value="{{ $s->nomor_surat }}" placeholder="Nomor Surat (otomatis jika dikosongkan)" class="border-zinc-300 rounded-xl text-xs">
+                    <input type="text" name="catatan_admin" value="{{ $s->catatan_admin }}" placeholder="Catatan / Alasan tolak (opsional)" class="border-zinc-300 rounded-xl text-xs">
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-grow bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl text-xs font-bold transition">Simpan Status</button>
+                        <a href="{{ route('admin.surat.cetak', $s) }}" target="_blank" class="bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Cetak PDF</a>
+                    </div>
+                </form>
+            </div>
+        @empty
+            <p class="text-sm text-zinc-500">Belum ada pengajuan surat masuk.</p>
+        @endforelse
+    </div>
+
+    <!-- TAB 2: VERIFIKASI AKUN NIK WARGA -->
+    <div x-show="tab === 'warga'" x-cloak class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-4">
+        <h2 class="font-bold text-lg text-zinc-900">Verifikasi Pendaftaran Akun NIK Warga</h2>
+        @forelse($wargaList as $w)
+            <div class="border border-zinc-200 rounded-2xl p-5 flex flex-wrap justify-between items-center gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-zinc-900">{{ $w->name }}</span>
+                        <span class="text-xs text-zinc-500">({{ $w->nik }})</span>
+                        @if($w->penduduk)
+                            <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Terdata di Monografi Penduduk</span>
+                        @endif
+                    </div>
+                    <div class="text-xs text-zinc-500">
+                        KK: {{ $w->no_kk }} • WA: {{ $w->no_wa ?? '-' }} • Status:
+                        <strong class="{{ $w->status_verifikasi === 'verified' ? 'text-emerald-700' : ($w->status_verifikasi === 'rejected' ? 'text-red-600' : 'text-amber-600') }}">
+                            {{ strtoupper($w->status_verifikasi) }}
+                        </strong>
+                    </div>
+                    @if($w->foto_ktp_kk)
+                        <a href="{{ asset('storage/' . $w->foto_ktp_kk) }}" target="_blank" class="text-xs font-bold text-red-600 hover:underline inline-block">Buka Lampiran KTP/KK &rarr;</a>
+                    @endif
+                </div>
+                <form action="{{ route('admin.warga.verifikasi', $w) }}" method="POST" class="flex flex-wrap items-center gap-2">
+                    @csrf @method('PATCH')
+                    <input type="text" name="catatan_verifikasi" value="{{ $w->catatan_verifikasi }}" placeholder="Catatan verifikasi (opsional)" class="border-zinc-300 rounded-xl text-xs">
+                    <button name="status_verifikasi" value="verified" class="bg-zinc-900 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Validasi Warga</button>
+                    <button name="status_verifikasi" value="rejected" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Tolak</button>
+                </form>
+            </div>
+        @empty
+            <p class="text-sm text-zinc-500">Belum ada akun warga terdaftar.</p>
+        @endforelse
+    </div>
+
+    <!-- TAB 3: PENGADUAN PRIVAT -->
+    <div x-show="tab === 'pengaduan'" x-cloak class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+            <h2 class="font-bold text-lg text-zinc-900">Kotak Masuk Pengaduan Warga (Privat)</h2>
+            <select x-model="filterAdu" class="border-zinc-300 rounded-xl text-xs font-semibold">
+                <option value="semua">Semua Status</option>
+                <option value="menunggu">Menunggu</option>
+                <option value="diproses">Diproses</option>
+                <option value="selesai">Selesai</option>
+                <option value="ditolak">Ditolak</option>
+            </select>
+        </div>
+
+        @forelse($pengaduanList as $p)
+            <div x-show="filterAdu === 'semua' || filterAdu === @js($p->status)" class="border border-zinc-200 rounded-2xl p-5 space-y-3">
+                <div class="flex flex-wrap justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-mono font-bold bg-zinc-900 text-white px-2.5 py-1 rounded-full">{{ $p->kode_tiket }}</span>
+                        <span class="text-xs font-bold text-red-600 ml-2">
+                            Pengirim:
+                            @if($p->tipe_identitas === 'anonim')
+                                ANONIM (Identitas Dirahasiakan SHA-256)
+                            @elseif($p->tipe_identitas === 'nama')
+                                {{ $p->nama_pelapor }}
+                            @elseif($p->tipe_identitas === 'nik')
+                                NIK: {{ $p->nik_pelapor }}
+                            @else
+                                {{ $p->nama_pelapor }} (NIK: {{ $p->nik_pelapor }})
+                            @endif
+                        </span>
+                        <div class="text-[11px] text-zinc-500 mt-1.5">{{ $p->kategori }} @if($p->lokasi) • Lokasi: {{ $p->lokasi }} @endif • {{ $p->created_at->format('d M Y H:i') }}</div>
+                        <h3 class="font-bold text-base text-zinc-900 mt-1">{{ $p->judul }}</h3>
+                    </div>
+                    <span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-amber-100 text-amber-800 h-fit">{{ $p->status }}</span>
+                </div>
+                <p class="text-sm text-zinc-700">{{ $p->isi_laporan }}</p>
+                <div class="flex flex-wrap gap-4 text-xs">
+                    @if($p->foto_bukti)
+                        <a href="{{ asset('storage/' . $p->foto_bukti) }}" target="_blank" class="font-bold text-red-600 hover:underline">Lihat Foto Bukti Pelapor &rarr;</a>
+                    @endif
+                    @if($p->foto_tindak_lanjut)
+                        <a href="{{ asset('storage/' . $p->foto_tindak_lanjut) }}" target="_blank" class="font-bold text-emerald-700 hover:underline">Foto Tindak Lanjut Tersimpan &rarr;</a>
+                    @endif
+                </div>
+
+                <form action="{{ route('admin.pengaduan.update', $p) }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-12 gap-2.5 pt-3 border-t border-zinc-100 items-center">
+                    @csrf @method('PATCH')
+                    <select name="status" class="md:col-span-3 border-zinc-300 rounded-xl text-xs font-bold">
+                        <option value="menunggu" @selected($p->status === 'menunggu')>Menunggu</option>
+                        <option value="diproses" @selected($p->status === 'diproses')>Sedang Ditindaklanjuti</option>
+                        <option value="selesai" @selected($p->status === 'selesai')>Selesai</option>
+                        <option value="ditolak" @selected($p->status === 'ditolak')>Ditolak</option>
+                    </select>
+                    <input type="text" name="tanggapan_admin" value="{{ $p->tanggapan_admin }}" placeholder="Tulis tanggapan resmi desa..." required class="md:col-span-4 border-zinc-300 rounded-xl text-xs">
+                    <input type="file" name="foto_tindak_lanjut" accept="image/*" title="Foto tindak lanjut (opsional)" class="md:col-span-3 text-[11px] text-zinc-600">
+                    <button type="submit" class="md:col-span-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold py-2.5 transition">Simpan</button>
+                </form>
+            </div>
+        @empty
+            <p class="text-sm text-zinc-500">Belum ada pengaduan masuk.</p>
+        @endforelse
+    </div>
+
+    <!-- TAB 4: DATA & IMPORT EXCEL PENDUDUK -->
+    <div x-show="tab === 'penduduk'" x-cloak class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-6">
+        <div>
+            <h2 class="font-bold text-lg text-zinc-900">Import Data Kependudukan Desa Pakis (Excel)</h2>
+            <p class="text-xs text-zinc-600 mt-1">Unggah file Excel (.xlsx / .csv) dengan header kolom: <code class="bg-zinc-100 px-1.5 py-0.5 rounded">no_kk, nik, nama_lengkap, tempat_lahir, tanggal_lahir, jenis_kelamin, agama, pendidikan, pekerjaan, dusun, rw, rt</code>.</p>
+            <form action="{{ route('admin.penduduk.import') }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap gap-3 items-center mt-4">
+                @csrf
+                <input type="file" name="file_excel" required class="border border-zinc-300 p-2 rounded-xl text-xs">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition">Import Sekarang</button>
+            </form>
+        </div>
+
+        <div class="border-t border-zinc-100 pt-5">
+            <h3 class="font-bold text-sm text-zinc-900 mb-3">Daftar Penduduk Terdata ({{ $pendudukList->total() }} Jiwa)</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-zinc-950 text-white uppercase">
+                        <tr>
+                            <th class="p-3 rounded-tl-xl">NIK</th>
+                            <th class="p-3">Nama Lengkap</th>
+                            <th class="p-3">L/P</th>
+                            <th class="p-3">Pekerjaan</th>
+                            <th class="p-3 rounded-tr-xl">Wilayah</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200">
+                        @forelse($pendudukList as $pend)
+                            <tr class="hover:bg-zinc-50">
+                                <td class="p-3 font-mono text-zinc-700">{{ $pend->nik }}</td>
+                                <td class="p-3 font-semibold text-zinc-900">{{ $pend->nama_lengkap }}</td>
+                                <td class="p-3">{{ $pend->jenis_kelamin }}</td>
+                                <td class="p-3 text-zinc-600">{{ $pend->pekerjaan ?? '-' }}</td>
+                                <td class="p-3 text-zinc-600">{{ $pend->wilayah ? "{$pend->wilayah->dusun} RT {$pend->wilayah->rt}/RW {$pend->wilayah->rw}" : '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="p-4 text-center text-zinc-500">Belum ada data penduduk.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4">
+                {{ $pendudukList->links() }}
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: PUBLIKASI BERITA, APBDES, & UMKM -->
+    <div x-show="tab === 'publikasi'" x-cloak class="space-y-8">
+        <div class="grid md:grid-cols-3 gap-6">
+            <form action="{{ route('admin.berita.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-3">
+                @csrf
+                <h3 class="font-bold text-base text-zinc-900">Tambah Berita / Pengumuman</h3>
+                <input type="text" name="judul" placeholder="Judul Berita" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <select name="kategori" class="w-full border-zinc-300 rounded-xl text-xs">
+                    <option value="berita">Berita Desa</option>
+                    <option value="agenda">Agenda Kegiatan</option>
+                    <option value="pengumuman">Pengumuman</option>
+                </select>
+                <textarea name="konten" rows="4" placeholder="Isi berita..." required class="w-full border-zinc-300 rounded-xl text-xs"></textarea>
+                <input type="file" name="gambar" accept="image/*" class="w-full text-[11px] text-zinc-600">
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-red-600 text-white py-2.5 rounded-xl text-xs font-bold transition">Publikasikan</button>
+            </form>
+
+            <form action="{{ route('admin.apbdes.store') }}" method="POST" class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-3">
+                @csrf
+                <h3 class="font-bold text-base text-zinc-900">Input Realisasi APBDes</h3>
+                <input type="number" name="tahun" value="{{ date('Y') }}" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <select name="jenis" class="w-full border-zinc-300 rounded-xl text-xs">
+                    <option value="belanja">Belanja Desa</option>
+                    <option value="pendapatan">Pendapatan Desa</option>
+                </select>
+                <input type="text" name="bidang" placeholder="Nama Bidang (Misal: Pembangunan Desa)" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="number" name="anggaran" placeholder="Pagu Anggaran (Rp)" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="number" name="realisasi" placeholder="Realisasi (Rp)" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="text" name="keterangan" placeholder="Keterangan singkat (opsional)" class="w-full border-zinc-300 rounded-xl text-xs">
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-red-600 text-white py-2.5 rounded-xl text-xs font-bold transition">Simpan APBDes</button>
+            </form>
+
+            <form action="{{ route('admin.umkm.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-3">
+                @csrf
+                <h3 class="font-bold text-base text-zinc-900">Tambah Direktori UMKM Desa</h3>
+                <input type="text" name="nama_usaha" placeholder="Nama Usaha" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="text" name="pemilik" placeholder="Nama Pemilik" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="text" name="kategori" placeholder="Kategori (Kuliner / Agroindustri / Jasa)" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="text" name="no_wa" placeholder="No WA (Contoh: 628123456789)" required class="w-full border-zinc-300 rounded-xl text-xs">
+                <input type="text" name="alamat_dusun" placeholder="Dusun / RT / RW" class="w-full border-zinc-300 rounded-xl text-xs">
+                <textarea name="deskripsi" rows="2" placeholder="Deskripsi produk..." required class="w-full border-zinc-300 rounded-xl text-xs"></textarea>
+                <input type="file" name="foto_produk" accept="image/*" class="w-full text-[11px] text-zinc-600">
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-red-600 text-white py-2.5 rounded-xl text-xs font-bold transition">Simpan UMKM</button>
+            </form>
+        </div>
+
+        <!-- Daftar Konten Tersimpan dengan Opsi Hapus -->
+        <div class="grid md:grid-cols-3 gap-6 text-xs">
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3">
+                <h4 class="font-bold text-sm text-zinc-900">Daftar Berita ({{ $beritaList->count() }})</h4>
+                @foreach($beritaList as $b)
+                    <div class="flex items-start justify-between gap-2 border-b border-zinc-100 pb-2">
+                        <span class="text-zinc-700 font-medium line-clamp-2">{{ $b->judul }}</span>
+                        <form action="{{ route('admin.berita.destroy', $b) }}" method="POST" onsubmit="return confirm('Hapus berita ini?')">
+                            @csrf @method('DELETE')
+                            <button class="text-red-600 hover:underline font-bold shrink-0">Hapus</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3">
+                <h4 class="font-bold text-sm text-zinc-900">Daftar APBDes ({{ $apbdesList->count() }})</h4>
+                @foreach($apbdesList as $a)
+                    <div class="flex items-start justify-between gap-2 border-b border-zinc-100 pb-2">
+                        <div>
+                            <div class="font-medium text-zinc-800">{{ $a->bidang }}</div>
+                            <div class="text-[10px] text-zinc-400">{{ $a->tahun }} • {{ strtoupper($a->jenis) }}</div>
+                        </div>
+                        <form action="{{ route('admin.apbdes.destroy', $a) }}" method="POST" onsubmit="return confirm('Hapus pos APBDes ini?')">
+                            @csrf @method('DELETE')
+                            <button class="text-red-600 hover:underline font-bold shrink-0">Hapus</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-3">
+                <h4 class="font-bold text-sm text-zinc-900">Daftar UMKM ({{ $umkmList->count() }})</h4>
+                @foreach($umkmList as $u)
+                    <div class="flex items-start justify-between gap-2 border-b border-zinc-100 pb-2">
+                        <div>
+                            <div class="font-medium text-zinc-800">{{ $u->nama_usaha }}</div>
+                            <div class="text-[10px] text-zinc-400">{{ $u->pemilik }}</div>
+                        </div>
+                        <form action="{{ route('admin.umkm.destroy', $u) }}" method="POST" onsubmit="return confirm('Hapus UMKM ini?')">
+                            @csrf @method('DELETE')
+                            <button class="text-red-600 hover:underline font-bold shrink-0">Hapus</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

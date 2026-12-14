@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bgPasar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="50%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgPasar)"/>
+  <!-- Market Roofs (Pendopo / Los Pasar) -->
+  <path d="M80 290 L380 150 L680 290 Z" fill="#dc2626"/>
+  <path d="M520 310 L820 175 L1120 310 Z" fill="#b91c1c"/>
+  <rect x="130" y="290" width="500" height="250" fill="#fef3c7" opacity="0.1"/>
+  <rect x="570" y="310" width="500" height="230" fill="#fef3c7" opacity="0.08"/>
+  <!-- Warm Lanterns -->
+  <g fill="#fbbf24">
+    <circle cx="260" cy="310" r="14"/><circle cx="420" cy="310" r="14"/>
+    <circle cx="720" cy="330" r="14"/><circle cx="900" cy="330" r="14"/>
+  </g>
+  <!-- Woven Baskets & Jajanan Pasar Silhouettes -->
+  <ellipse cx="260" cy="540" rx="115" ry="45" fill="#d97706"/>
+  <ellipse cx="260" cy="530" rx="98" ry="34" fill="#166534"/>
+  <circle cx="220" cy="525" r="18" fill="#22c55e"/>
+  <circle cx="260" cy="520" r="18" fill="#facc15"/>
+  <circle cx="300" cy="525" r="18" fill="#f97316"/>
+  <ellipse cx="590" cy="545" rx="125" ry="48" fill="#b45309"/>
+  <ellipse cx="590" cy="535" rx="108" ry="36" fill="#fde68a"/>
+  <circle cx="550" cy="530" r="20" fill="#dc2626"/>
+  <circle cx="595" cy="525" r="20" fill="#84cc16"/>
+  <circle cx="640" cy="532" r="20" fill="#f59e0b"/>
+  <ellipse cx="920" cy="540" rx="115" ry="45" fill="#d97706"/>
+  <ellipse cx="920" cy="530" rx="95" ry="32" fill="#15803d"/>
+  <rect x="48" y="42" width="275" height="36" rx="18" fill="#18181b" opacity="0.85"/>
+  <text x="185" y="65" fill="#fbbf24" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" letter-spacing="1.5">PASAR DESA PAKIS • SEJAK 1907</text>
+</svg>

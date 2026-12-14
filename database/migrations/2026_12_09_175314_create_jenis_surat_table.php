@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('jenis_surat', function (Blueprint $table) {
+            $table->id();
+            $table->string('kode_klasifikasi', 20);
+            $table->string('nama_surat');
+            $table->string('slug')->unique();
+            $table->text('syarat_dokumen')->nullable();
+            $table->string('template_view');
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('jenis_surat');
+    }
+};

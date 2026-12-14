@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="skyTebu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="hills" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#skyTebu)"/>
+  <circle cx="600" cy="280" r="95" fill="#fef08a" opacity="0.9"/>
+  <!-- Mount Muria -->
+  <path d="M180 390 L460 220 L620 290 L790 205 L1040 390 Z" fill="#1e293b" opacity="0.5"/>
+  <!-- Agricultural Fields -->
+  <path d="M0 390 Q320 355 600 385 T1200 375 L1200 675 L0 675 Z" fill="url(#hills)"/>
+  <!-- Irrigation Lines -->
+  <path d="M0 520 Q400 470 1200 550" stroke="#38bdf8" stroke-width="14" opacity="0.45"/>
+  <path d="M120 675 L340 410" stroke="#22c55e" stroke-width="4" opacity="0.5"/>
+  <path d="M460 675 L560 400" stroke="#22c55e" stroke-width="4" opacity="0.5"/>
+  <path d="M780 675 L730 400" stroke="#22c55e" stroke-width="4" opacity="0.5"/>
+  <path d="M1060 675 L910 410" stroke="#22c55e" stroke-width="4" opacity="0.5"/>
+  <rect x="48" y="42" width="295" height="36" rx="18" fill="#18181b" opacity="0.82"/>
+  <text x="195" y="65" fill="#fbbf24" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" letter-spacing="1.5">AGROINDUSTRI &amp; PERTANIAN TAYU</text>
+</svg>
