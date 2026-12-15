@@ -160,7 +160,7 @@ class PublicController extends Controller
             'judul' => ['required', 'string', 'max:255'],
             'isi_laporan' => ['required', 'string'],
             'lokasi' => ['nullable', 'string', 'max:255'],
-            'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:10240'],
         ]);
 
         $namaPelapor = null;
