@@ -164,69 +164,119 @@
     </div>
 
     <!-- TAB 3: PENGADUAN PRIVAT -->
-    <div x-show="tab === 'pengaduan'" x-cloak class="bg-white p-4 sm:p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-            <h2 class="font-bold text-lg text-zinc-900">Kotak Masuk Pengaduan Warga (Privat)</h2>
-            <select x-model="filterAdu" class="w-full sm:w-auto border-zinc-300 rounded-xl text-xs font-semibold">
-                <option value="semua">Semua Status</option>
-                <option value="menunggu">Menunggu</option>
-                <option value="diproses">Diproses</option>
-                <option value="selesai">Selesai</option>
-                <option value="ditolak">Ditolak</option>
-            </select>
+    <div x-data="{
+    status: '{{ old('status', $pengaduan->status ?? 'menunggu') }}',
+    tanggapan: @js(old('tanggapan_admin', $pengaduan->tanggapan_admin ?? '')),
+    templates: [
+        {
+            label: 'Diterima & Diverifikasi',
+            status: 'diproses',
+            teks: 'Terima kasih atas laporan Anda. Pengaduan telah diterima dan diverifikasi oleh Perangkat Desa Pakis untuk segera ditindaklanjuti.'
+        },
+        {
+            label: 'Tinjau Lapangan (Kadus/RT)',
+            status: 'diproses',
+            teks: 'Laporan telah diteruskan kepada Kepala Dusun dan Ketua RT/RW setempat untuk dilakukan pengecekan langsung di lokasi.'
+        },
+        {
+            label: 'Selesai Ditindaklanjuti',
+            status: 'selesai',
+            teks: 'Pengaduan Anda telah selesai ditindaklanjuti oleh Pemerintah Desa Pakis. Terima kasih atas partisipasi Anda dalam membangun desa.'
+        },
+        {
+            label: 'Selesai (Musyawarah)',
+            status: 'selesai',
+            teks: 'Permasalahan yang dilaporkan telah diselesaikan melalui koordinasi dan musyawarah Perangkat Desa Pakis bersama pihak terkait.'
+        },
+        {
+            label: 'Bukti/Lokasi Kurang Jelas',
+            status: 'ditolak',
+            teks: 'Mohon maaf, laporan belum dapat diproses karena keterangan lokasi atau bukti pendukung kurang jelas. Silakan ajukan ulang atau datang ke Balai Desa Pakis.'
+        },
+        {
+            label: 'Di Luar Kewenangan Desa',
+            status: 'ditolak',
+            teks: 'Mohon maaf, hal yang dilaporkan merupakan kewenangan instansi tingkat Kecamatan/Kabupaten. Pemerintah Desa Pakis siap membantu surat pengantar jika diperlukan.'
+        }
+    ],
+    syncSelectValue(targetStatus) {
+        const el = this.$refs.statusSelect;
+        if (!el) return targetStatus;
+        const found = Array.from(el.options).find(o => o.value.toLowerCase() === targetStatus.toLowerCase());
+        return found ? found.value : targetStatus;
+    },
+    onStatusChange() {
+        const cocok = this.templates.find(t => t.status === this.status.toLowerCase());
+        if (cocok) {
+            this.tanggapan = cocok.teks;
+        }
+    },
+    pilihTemplate(item) {
+        this.status = this.syncSelectValue(item.status);
+        this.tanggapan = item.teks;
+    }
+}" class="space-y-4">
+
+    <!-- Dropdown Status Pengaduan -->
+    <div>
+        <label class="block text-xs font-bold text-zinc-700 mb-1.5">Status Pengaduan</label>
+        <select
+            x-ref="statusSelect"
+            name="status"
+            x-model="status"
+            @change="onStatusChange()"
+            class="w-full rounded-xl border-zinc-300 text-sm focus:border-red-500 focus:ring-red-500"
+        >
+            <option value="menunggu">Menunggu Verifikasi</option>
+            <option value="diproses">Sedang Diproses</option>
+            <option value="selesai">Selesai</option>
+            <option value="ditolak">Ditolak</option>
+        </select>
+    </div>
+
+    <!-- Pilihan Teks Otomatis (Quick Reply) -->
+    <div>
+        <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-zinc-700">Pilih Template Tanggapan Otomatis:</label>
+            <button
+                type="button"
+                @click="tanggapan = ''"
+                class="text-[11px] font-semibold text-zinc-400 hover:text-red-600 transition"
+            >
+                Kosongkan Teks
+            </button>
         </div>
 
-        @forelse($pengaduanList as $p)
-            <div x-show="filterAdu === 'semua' || filterAdu === @js($p->status)" class="border border-zinc-200 rounded-2xl p-4 sm:p-5 space-y-3">
-                <div class="flex flex-wrap justify-between items-start gap-2">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-mono font-bold bg-zinc-900 text-white px-2.5 py-1 rounded-full">{{ $p->kode_tiket }}</span>
-                            <span class="text-xs font-bold text-red-600">
-                                Pengirim:
-                                @if($p->tipe_identitas === 'anonim')
-                                    ANONIM (Identitas Dirahasiakan SHA-256)
-                                @elseif($p->tipe_identitas === 'nama')
-                                    {{ $p->nama_pelapor }}
-                                @elseif($p->tipe_identitas === 'nik')
-                                    NIK: {{ $p->nik_pelapor }}
-                                @else
-                                    {{ $p->nama_pelapor }} (NIK: {{ $p->nik_pelapor }})
-                                @endif
-                            </span>
-                        </div>
-                        <div class="text-[11px] text-zinc-500 mt-1.5">{{ $p->kategori }} @if($p->lokasi) &bull; Lokasi: {{ $p->lokasi }} @endif &bull; {{ $p->created_at->format('d M Y H:i') }}</div>
-                        <h3 class="font-bold text-base text-zinc-900 mt-1">{{ $p->judul }}</h3>
-                    </div>
-                    <span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-amber-100 text-amber-800 h-fit">{{ $p->status }}</span>
-                </div>
-                <p class="text-sm text-zinc-700">{{ $p->isi_laporan }}</p>
-                <div class="flex flex-wrap gap-4 text-xs">
-                    @if($p->foto_bukti)
-                        <a href="{{ asset('storage/' . $p->foto_bukti) }}" target="_blank" class="font-bold text-red-600 hover:underline">Lihat Foto Bukti Pelapor &rarr;</a>
-                    @endif
-                    @if($p->foto_tindak_lanjut)
-                        <a href="{{ asset('storage/' . $p->foto_tindak_lanjut) }}" target="_blank" class="font-bold text-emerald-700 hover:underline">Foto Tindak Lanjut Tersimpan &rarr;</a>
-                    @endif
-                </div>
-
-                <form action="{{ route('admin.pengaduan.update', $p) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-3 border-t border-zinc-100 items-center">
-                    @csrf @method('PATCH')
-                    <select name="status" class="md:col-span-3 border-zinc-300 rounded-xl text-xs font-bold">
-                        <option value="menunggu" @selected($p->status === 'menunggu')>Menunggu</option>
-                        <option value="diproses" @selected($p->status === 'diproses')>Sedang Ditindaklanjuti</option>
-                        <option value="selesai" @selected($p->status === 'selesai')>Selesai</option>
-                        <option value="ditolak" @selected($p->status === 'ditolak')>Ditolak</option>
-                    </select>
-                    <input type="text" name="tanggapan_admin" value="{{ $p->tanggapan_admin }}" placeholder="Tulis tanggapan resmi desa..." required class="md:col-span-4 border-zinc-300 rounded-xl text-xs">
-                    <input type="file" name="foto_tindak_lanjut" accept="image/*" title="Foto tindak lanjut (opsional)" class="md:col-span-3 text-[11px] text-zinc-600">
-                    <button type="submit" class="md:col-span-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold py-2.5 transition">Simpan</button>
-                </form>
-            </div>
-        @empty
-            <p class="text-sm text-zinc-500">Belum ada pengaduan masuk.</p>
-        @endforelse
+        <div class="flex flex-wrap gap-1.5">
+            <template x-for="(item, idx) in templates" :key="idx">
+                <button
+                    type="button"
+                    @click="pilihTemplate(item)"
+                    :class="tanggapan === item.teks
+                        ? 'bg-zinc-900 text-white border-zinc-900'
+                        : 'bg-zinc-100 hover:bg-red-50 text-zinc-700 hover:text-red-700 border-zinc-200'"
+                    class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition text-left"
+                    x-text="item.label"
+                ></button>
+            </template>
+        </div>
     </div>
+
+    <!-- Textarea Tanggapan Resmi dari Desa -->
+    <div>
+        <label class="block text-xs font-bold text-zinc-700 mb-1.5">
+            Tanggapan Resmi Pemerintah Desa
+            <span class="font-normal text-zinc-400">(otomatis terisi, masih bisa diedit manual)</span>
+        </label>
+        <textarea
+            name="tanggapan_admin"
+            rows="4"
+            x-model="tanggapan"
+            placeholder="Pilih status atau klik salah satu template di atas, lalu sesuaikan jika perlu..."
+            class="w-full rounded-xl border-zinc-300 text-sm focus:border-red-500 focus:ring-red-500"
+        ></textarea>
+    </div>
+</div>
 
     <!-- TAB 4: DATA & IMPORT EXCEL PENDUDUK -->
     <div x-show="tab === 'penduduk'" x-cloak class="bg-white p-4 sm:p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-6">
