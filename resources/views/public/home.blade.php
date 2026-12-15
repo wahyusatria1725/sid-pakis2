@@ -59,27 +59,29 @@
     <!-- Overlay Gradasi -->
     <div class="absolute inset-0 bg-gradient-to-b from-zinc-950/80 via-zinc-950/55 to-zinc-950/95"></div>
 
-    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 md:pt-24 md:pb-14 text-center">
-        <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-amber-400 bg-zinc-950/70 border border-white/20 px-4 py-1.5 rounded-full mb-5 backdrop-blur-sm">
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10 md:pt-24 md:pb-14 text-center">
+        <span class="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400 bg-zinc-950/70 border border-white/20 px-3.5 sm:px-4 py-1.5 rounded-full mb-5 backdrop-blur-sm">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Kode Kemendagri 33.18.19.2004 • Kec. Tayu, Kab. Pati
+            Kode Kemendagri 33.18.19.2004 &bull; Kec. Tayu, Kab. Pati
         </span>
 
         <h1 class="font-serif-title text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight drop-shadow">
             Portal Resmi Pemerintah Desa Pakis
         </h1>
-        <p class="mt-4 text-sm sm:text-base text-zinc-200 max-w-2xl mx-auto leading-relaxed drop-shadow-sm">
+        <p class="mt-4 text-xs sm:text-base text-zinc-200 max-w-2xl mx-auto leading-relaxed drop-shadow-sm">
             Pelayanan administrasi kependudukan berbasis NIK, transparansi APBDes, pelestarian sejarah PG Pakis (1879) &amp; Pasar Pakis (1907), serta saluran aspirasi warga terenkripsi.
         </p>
 
-        <!-- Search / Tracking Bar Pill (Cerdas Deteksi Tiket atau 16 Digit NIK) -->
+        <!-- Search / Tracking Bar Pill (Responsif Mobile & Desktop) -->
         <form action="{{ route('public.pengaduan.lacak') }}" method="GET" class="mt-8 max-w-2xl mx-auto">
-            <div class="bg-white p-1.5 rounded-full shadow-2xl flex items-center gap-2 ring-4 ring-white/10">
-                <div class="pl-4 text-zinc-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <div class="bg-white p-2 sm:p-1.5 rounded-2xl sm:rounded-full shadow-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2 ring-4 ring-white/10">
+                <div class="flex items-center flex-1">
+                    <div class="pl-3 sm:pl-4 text-zinc-400 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <input type="text" name="tiket" placeholder="Lacak pengaduan: Kode Tiket (ADU-...) atau 16 digit NIK" class="w-full border-0 focus:ring-0 text-xs sm:text-sm text-zinc-800 placeholder-zinc-400 bg-transparent">
                 </div>
-                <input type="text" name="tiket" placeholder="Lacak pengaduan: ketik Kode Tiket (ADU-...) atau 16 digit NIK" class="w-full border-0 focus:ring-0 text-xs sm:text-sm text-zinc-800 placeholder-zinc-400 bg-transparent">
-                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold px-5 sm:px-6 py-3 rounded-full transition shrink-0">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold px-5 sm:px-6 py-3 rounded-xl sm:rounded-full transition shrink-0">
                     Lacak Status
                 </button>
             </div>
@@ -87,7 +89,7 @@
 
         <!-- Quick Pills -->
         <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span class="text-zinc-300 mr-1">Akses Cepat:</span>
+            <span class="text-zinc-300 mr-1 hidden sm:inline">Akses Cepat:</span>
             <a href="{{ route('register') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Daftar Akun NIK</a>
             <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Ajukan Surat Online</a>
             <a href="{{ route('public.profil') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Profil &amp; 6 Dusun</a>
@@ -96,12 +98,12 @@
         </div>
 
         <!-- Bar Keterangan Foto & Navigasi Slide -->
-        <div class="mt-12 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-300">
-            <div class="flex items-center gap-2.5 text-left">
-                <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold uppercase" x-text="slides[active].badge"></span>
-                <span x-text="slides[active].caption" class="font-medium text-zinc-200"></span>
+        <div class="mt-10 sm:mt-12 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 text-xs text-zinc-300">
+            <div class="flex flex-wrap items-center gap-2 text-left">
+                <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold uppercase shrink-0" x-text="slides[active].badge"></span>
+                <span x-text="slides[active].caption" class="font-medium text-zinc-200 text-xs"></span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 self-end sm:self-auto shrink-0">
                 <button type="button" @click="clearInterval(timer); prev(); start();" aria-label="Slide Sebelumnya" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">&larr;</button>
                 <div class="flex items-center gap-1.5">
                     <template x-for="(slide, index) in slides" :key="index">
@@ -138,22 +140,22 @@
             </div>
             <div class="pt-4 md:pt-0">
                 <div class="text-2xl sm:text-3xl font-extrabold tracking-tight">192,54 Ha</div>
-                <div class="text-xs text-zinc-400 mt-1">{{ $jumlahDusun }} Dusun • 7 RW • {{ $jumlahRt }} RT</div>
+                <div class="text-xs text-zinc-400 mt-1">{{ $jumlahDusun }} Dusun &bull; 7 RW &bull; {{ $jumlahRt }} RT</div>
             </div>
             <div class="col-span-2 md:col-span-1 pt-4 md:pt-0">
                 <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-400">12 mdpl</div>
-                <div class="text-xs text-zinc-400 mt-1">Ketinggian • Kode Pos 59155</div>
+                <div class="text-xs text-zinc-400 mt-1">Ketinggian &bull; Kode Pos 59155</div>
             </div>
         </div>
     </div>
 </section>
 
 <!-- 3. EKSPLORASI LAYANAN ADMINISTRASI DESA + MODAL SYARAT -->
-<section id="layanan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20" x-data="{ syaratModal: null }">
-    <div class="grid lg:grid-cols-12 gap-10 items-start">
+<section id="layanan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20" x-data="{ syaratModal: null }">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
         <div class="lg:col-span-4 space-y-5">
             <span class="text-xs font-bold uppercase tracking-widest text-red-600">Pelayanan Publik Mandiri</span>
-            <h2 class="font-serif-title text-3xl font-bold text-zinc-900 leading-snug">
+            <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-zinc-900 leading-snug">
                 Eksplorasi Layanan Administrasi Desa
             </h2>
             <p class="text-sm text-zinc-600 leading-relaxed">
@@ -161,8 +163,8 @@
             </p>
             <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-xs text-zinc-600 space-y-1.5">
                 <div class="font-bold text-zinc-900">Loket Fisik Balai Desa Pakis</div>
-                <div>Senin – Jumat • 08.00 – 14.00 WIB</div>
-                <div class="text-zinc-500">Jl. Raya Tayu–Pati Km. 23,2, Kec. Tayu</div>
+                <div>Senin &ndash; Jumat &bull; 08.00 &ndash; 14.00 WIB</div>
+                <div class="text-zinc-500">Jl. Raya Tayu&ndash;Pati Km. 23,2, Kec. Tayu</div>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-5 py-3 rounded-xl transition shadow-sm">
@@ -175,7 +177,7 @@
             </div>
         </div>
 
-        <div class="lg:col-span-8 grid sm:grid-cols-2 md:grid-cols-3 gap-5">
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
             @foreach($jenisSurat as $idx => $js)
                 <div class="{{ $idx === 0 ? 'bg-zinc-900 text-white shadow-lg' : 'bg-white border border-zinc-200 hover:border-zinc-300 shadow-sm' }} rounded-2xl p-6 flex flex-col justify-between transition">
                     <div>
@@ -203,37 +205,39 @@
     </div>
 
     <!-- Modal Syarat Dokumen -->
-    <div x-show="syaratModal" x-cloak class="fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-sm flex items-center justify-center p-4" @click.self="syaratModal = null">
-        <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-zinc-200 space-y-4">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider bg-red-50 text-red-600 px-3 py-1 rounded-full" x-text="'Kode Klasifikasi ' + (syaratModal?.kode || '')"></span>
-                <button type="button" @click="syaratModal = null" class="text-zinc-400 hover:text-zinc-900 font-bold text-lg">&times;</button>
-            </div>
-            <h3 class="font-serif-title text-xl font-bold text-zinc-900" x-text="syaratModal?.nama"></h3>
-            <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-xs text-zinc-700 leading-relaxed">
-                <strong class="block text-zinc-900 mb-1">Berkas Persyaratan yang Harus Disiapkan:</strong>
-                <span x-text="syaratModal?.syarat"></span>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" @click="syaratModal = null" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100">Tutup</button>
-                <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl text-xs font-bold">Lanjut Ajukan</a>
+    <template x-if="syaratModal">
+        <div class="fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-sm flex items-center justify-center p-4" @click.self="syaratModal = null">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-zinc-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider bg-red-50 text-red-600 px-3 py-1 rounded-full" x-text="'Kode Klasifikasi ' + syaratModal.kode"></span>
+                    <button type="button" @click="syaratModal = null" class="text-zinc-400 hover:text-zinc-900 font-bold text-lg">&times;</button>
+                </div>
+                <h3 class="font-serif-title text-xl font-bold text-zinc-900" x-text="syaratModal.nama"></h3>
+                <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 text-xs text-zinc-700 leading-relaxed">
+                    <strong class="block text-zinc-900 mb-1">Berkas Persyaratan yang Harus Disiapkan:</strong>
+                    <span x-text="syaratModal.syarat"></span>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="syaratModal = null" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100">Tutup</button>
+                    <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl text-xs font-bold">Lanjut Ajukan</a>
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 </section>
 
 <!-- 4. GALERI VISUAL & JEJAK SEJARAH DESA PAKIS (DENGAN LIGHTBOX) -->
-<section class="bg-zinc-950 text-white py-20" x-data="{ lightbox: null }">
+<section class="bg-zinc-950 text-white py-16 sm:py-20" x-data="{ lightbox: null }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
                 <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Galeri &amp; Arsip Wilayah</span>
-                <h2 class="font-serif-title text-3xl font-bold mt-2">Wajah Desa Pakis, Budaya &amp; Warisan Sejarah</h2>
+                <h2 class="font-serif-title text-2xl sm:text-3xl font-bold mt-2">Wajah Desa Pakis, Budaya &amp; Warisan Sejarah</h2>
                 <p class="text-xs sm:text-sm text-zinc-400 mt-2 max-w-2xl">
                     Perpaduan dokumentasi asli Desa Pakis, ilustrasi sejarah industri gula 1879, serta referensi visual kawasan Kecamatan Tayu &amp; Kabupaten Pati.
                 </p>
             </div>
-            <a href="{{ route('public.profil') }}" class="inline-flex items-center gap-2 bg-white/10 hover:bg-red-600 border border-white/15 px-5 py-2.5 rounded-full text-xs font-bold transition shrink-0">
+            <a href="{{ route('public.profil') }}" class="self-start md:self-auto inline-flex items-center gap-2 bg-white/10 hover:bg-red-600 border border-white/15 px-5 py-2.5 rounded-full text-xs font-bold transition shrink-0">
                 Baca Sejarah Lengkap &rarr;
             </a>
         </div>
@@ -285,7 +289,7 @@
             ];
         @endphp
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($galeri as $item)
                 <div
                     @click="lightbox = { img: '{{ $item['img'] }}', fallback: '{{ $item['fallback'] }}', label: @js($item['label']), judul: @js($item['judul']), ket: @js($item['ket']) }"
@@ -316,32 +320,34 @@
         </div>
     </div>
 
-    <!-- Modal Lightbox -->
-    <div x-show="lightbox" x-cloak class="fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur-md flex items-center justify-center p-4" @click.self="lightbox = null">
-        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl">
-            <div class="relative bg-black">
-                <img :src="lightbox?.img" x-on:error="$event.target.src = lightbox?.fallback" :alt="lightbox?.judul" class="w-full max-h-[70vh] object-contain mx-auto">
-                <button type="button" @click="lightbox = null" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-zinc-950/80 text-white hover:bg-red-600 font-bold flex items-center justify-center">&times;</button>
-            </div>
-            <div class="p-6">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400" x-text="lightbox?.label"></span>
-                <h3 class="font-serif-title text-xl font-bold text-white mt-1" x-text="lightbox?.judul"></h3>
-                <p class="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed" x-text="lightbox?.ket"></p>
+    <!-- Modal Lightbox (Hanya dirender saat lightbox diklik) -->
+    <template x-if="lightbox">
+        <div class="fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur-md flex items-center justify-center p-4" @click.self="lightbox = null">
+            <div class="bg-zinc-900 border border-zinc-700 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl">
+                <div class="relative bg-black">
+                    <img :src="lightbox.img" x-on:error="if ($event.target.src !== lightbox.fallback) { $event.target.src = lightbox.fallback; }" :alt="lightbox.judul" class="w-full max-h-[70vh] object-contain mx-auto">
+                    <button type="button" @click="lightbox = null" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-zinc-950/80 text-white hover:bg-red-600 font-bold flex items-center justify-center">&times;</button>
+                </div>
+                <div class="p-5 sm:p-6">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400" x-text="lightbox.label"></span>
+                    <h3 class="font-serif-title text-lg sm:text-xl font-bold text-white mt-1" x-text="lightbox.judul"></h3>
+                    <p class="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed" x-text="lightbox.ket"></p>
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 </section>
 
 <!-- 5. ALUR PELAYANAN MANDIRI -->
-<section class="bg-zinc-50 py-20 border-b border-zinc-200/70">
+<section class="bg-zinc-50 py-16 sm:py-20 border-b border-zinc-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <span class="text-xs font-bold uppercase tracking-widest text-red-600">Transparan &amp; Cepat</span>
-            <h2 class="font-serif-title text-3xl font-bold text-zinc-900 mt-1">Alur Pelayanan Surat Desa Pakis</h2>
+            <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-zinc-900 mt-1">Alur Pelayanan Surat Desa Pakis</h2>
             <p class="text-sm text-zinc-500 mt-2">Empat tahapan terintegrasi dari registrasi NIK hingga pengambilan dokumen fisik resmi.</p>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div class="bg-white rounded-2xl p-7 text-center border border-zinc-200/80 shadow-sm hover:shadow-md transition">
                 <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 font-extrabold mx-auto flex items-center justify-center mb-4">01</div>
                 <h3 class="font-bold text-base text-zinc-900">Daftar Akun NIK</h3>
@@ -374,29 +380,29 @@
 </section>
 
 <!-- 6. PIMPINAN DESA & TAB PROFIL -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20" x-data="{ infoTab: 'kades' }">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20" x-data="{ infoTab: 'kades' }">
     <div class="text-center mb-10">
         <span class="text-xs font-bold uppercase tracking-widest text-red-600">Tata Kelola &amp; Sejarah</span>
-        <h2 class="font-serif-title text-3xl font-bold text-zinc-900 mt-1">Pemerintahan Desa Pakis</h2>
+        <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-zinc-900 mt-1">Pemerintahan Desa Pakis</h2>
     </div>
 
     <div class="bg-zinc-50 border border-zinc-200 rounded-3xl overflow-hidden shadow-sm">
-        <div class="grid md:grid-cols-12 items-center">
-            <div class="md:col-span-5 p-8 flex items-center gap-6">
-                <div class="w-24 h-28 rounded-2xl bg-zinc-950 text-white p-2 flex flex-col items-center justify-center shrink-0 shadow-md border-2 border-amber-400">
-                    <img src="{{ asset('images/logo-desa.jpg') }}" alt="Lambang Desa Pakis" class="w-12 h-12 rounded-lg object-contain bg-white p-0.5">
-                    <span class="text-[10px] font-bold text-amber-300 uppercase mt-2">Kepala Desa</span>
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center">
+            <div class="md:col-span-5 p-6 sm:p-8 flex items-center gap-4 sm:gap-6">
+                <div class="w-20 sm:w-24 h-24 sm:h-28 rounded-2xl bg-zinc-950 text-white p-2 flex flex-col items-center justify-center shrink-0 shadow-md border-2 border-amber-400">
+                    <img src="{{ asset('images/logo-desa.jpg') }}" alt="Lambang Desa Pakis" class="w-10 sm:w-12 h-10 sm:h-12 rounded-lg object-contain bg-white p-0.5">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-300 uppercase mt-2">Kepala Desa</span>
                 </div>
                 <div>
                     <span class="inline-block bg-zinc-900 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                         Pemerintah Desa Pakis
                     </span>
-                    <h3 class="font-serif-title text-2xl font-bold text-zinc-900 mt-2">Subiyanto</h3>
+                    <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-zinc-900 mt-2">Subiyanto</h3>
                     <p class="text-xs text-zinc-500 mt-1">Didukung Perangkat Desa (Sekdes, Kaur, Kasi, Kadus) &amp; BPD (11 Anggota)</p>
                 </div>
             </div>
 
-            <div class="md:col-span-7 bg-gradient-to-r from-zinc-100 to-amber-50/70 p-8 border-t md:border-t-0 md:border-l border-zinc-200 min-h-[150px] flex items-center">
+            <div class="md:col-span-7 bg-gradient-to-r from-zinc-100 to-amber-50/70 p-6 sm:p-8 border-t md:border-t-0 md:border-l border-zinc-200 min-h-[150px] flex items-center">
                 <div x-show="infoTab === 'kades'" class="text-sm text-zinc-700 leading-relaxed">
                     "Digitalisasi pelayanan administrasi Desa Pakis dihadirkan untuk memangkas waktu tunggu warga dari 6 dusun dalam mengurus surat keterangan sekaligus mewujudkan keterbukaan informasi pengelolaan APBDes."
                 </div>
@@ -407,22 +413,22 @@
                     <strong>Warisan Ekonomi &amp; Agroindustri:</strong> Desa Pakis menjadi simpul perdagangan sejak berdirinya <strong>Pasar Desa Pakis (1907)</strong> dan kawasan bersejarah <strong>PG Pakis Baru (1879)</strong> yang kini beroperasi di bawah PT Lajuperdana Indah bersama petani tebu lokal.
                 </div>
                 <div x-show="infoTab === 'pelayanan'" x-cloak class="text-sm text-zinc-700 leading-relaxed">
-                    <strong>Batas &amp; Loket Layanan:</strong> Utara berbatasan dengan Desa Sendangrejo / Jepat Kidul, Selatan Desa Kedungsari, Barat Desa Pondowan, Timur Desa Margomulyo. Loket Balai Desa buka Senin–Jumat pukul 08.00–14.00 WIB.
+                    <strong>Batas &amp; Loket Layanan:</strong> Utara berbatasan dengan Desa Sendangrejo / Jepat Kidul, Selatan Desa Kedungsari, Barat Desa Pondowan, Timur Desa Margomulyo. Loket Balai Desa buka Senin&ndash;Jumat pukul 08.00&ndash;14.00 WIB.
                 </div>
             </div>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 border-t border-zinc-200 bg-white text-xs font-bold">
-            <button type="button" @click="infoTab = 'kades'" :class="infoTab === 'kades' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-4 px-4 transition text-center">
+            <button type="button" @click="infoTab = 'kades'" :class="infoTab === 'kades' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-3.5 sm:py-4 px-3 sm:px-4 transition text-center">
                 Sambutan Kepala Desa
             </button>
-            <button type="button" @click="infoTab = 'visi'" :class="infoTab === 'visi' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-4 px-4 transition text-center border-l border-zinc-200">
+            <button type="button" @click="infoTab = 'visi'" :class="infoTab === 'visi' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-3.5 sm:py-4 px-3 sm:px-4 transition text-center border-l border-zinc-200">
                 Kelembagaan &amp; BPD
             </button>
-            <button type="button" @click="infoTab = 'ekonomi'" :class="infoTab === 'ekonomi' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-4 px-4 transition text-center border-t md:border-t-0 md:border-l border-zinc-200">
+            <button type="button" @click="infoTab = 'ekonomi'" :class="infoTab === 'ekonomi' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-3.5 sm:py-4 px-3 sm:px-4 transition text-center border-t md:border-t-0 md:border-l border-zinc-200">
                 Sejarah PG 1879 &amp; Pasar 1907
             </button>
-            <button type="button" @click="infoTab = 'pelayanan'" :class="infoTab === 'pelayanan' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-4 px-4 transition text-center border-t md:border-t-0 border-l border-zinc-200">
+            <button type="button" @click="infoTab = 'pelayanan'" :class="infoTab === 'pelayanan' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-50'" class="py-3.5 sm:py-4 px-3 sm:px-4 transition text-center border-t md:border-t-0 border-l border-zinc-200">
                 Batas Wilayah &amp; Loket
             </button>
         </div>
@@ -430,8 +436,8 @@
 </section>
 
 <!-- 7. PENGUMUMAN TERBARU & KARTU GELAP APBDES -->
-<section id="apbdes" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20" x-data="{ apbdesTab: 'belanja' }">
-    <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+<section id="apbdes" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20" x-data="{ apbdesTab: 'belanja' }">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <!-- Kiri: Info Singkat -->
         <div class="lg:col-span-3 flex flex-col justify-between bg-zinc-50 border border-zinc-200 rounded-2xl p-6">
             <div>
@@ -472,7 +478,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-extrabold uppercase text-red-600">{{ $b->kategori }}</span>
-                                <span class="text-[10px] text-zinc-400">• {{ $b->published_at?->format('d M Y') }}</span>
+                                <span class="text-[10px] text-zinc-400">&bull; {{ $b->published_at?->format('d M Y') }}</span>
                             </div>
                             <h4 class="font-bold text-sm text-zinc-800 group-hover:text-red-600 leading-snug line-clamp-2 mt-0.5 transition">{{ $b->judul }}</h4>
                         </div>
@@ -543,9 +549,9 @@
 </section>
 
 <!-- 8. POJOK LAYANAN WARGA -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
     <h2 class="font-serif-title text-2xl font-bold text-zinc-900 mb-6">Pojok Layanan Warga</h2>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <a href="{{ route('register') }}" class="bg-blue-700 hover:bg-blue-800 text-white rounded-2xl p-6 flex items-center justify-between transition shadow-sm">
             <div>
                 <div class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Langkah Awal</div>
@@ -581,10 +587,10 @@
 </section>
 
 <!-- 9. GRAFIK DEMOGRAFI + PETA INTERAKTIF DESA PAKIS + DIREKTORI UMKM -->
-<section id="demografi" class="bg-zinc-50 border-t border-zinc-200/80 py-20">
+<section id="demografi" class="bg-zinc-50 border-t border-zinc-200/80 py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <!-- Baris Atas: Demografi + Peta Lokasi -->
-        <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div class="lg:col-span-5 bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
                     <h3 class="font-serif-title text-xl font-bold text-zinc-900 mb-1">Komposisi Penduduk</h3>
@@ -631,7 +637,7 @@
                     Jelajahi Semua UMKM &rarr;
                 </a>
             </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 @foreach($umkm as $u)
                     <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition">
                         <div>
@@ -641,7 +647,7 @@
                             </div>
                             <div class="p-5">
                                 <h4 class="font-bold text-base text-zinc-900 leading-snug">{{ $u->nama_usaha }}</h4>
-                                <p class="text-xs text-zinc-500 mt-1">{{ $u->pemilik }} • {{ $u->alamat_dusun }}</p>
+                                <p class="text-xs text-zinc-500 mt-1">{{ $u->pemilik }} &bull; {{ $u->alamat_dusun }}</p>
                                 <p class="text-xs text-zinc-600 mt-2.5 leading-relaxed line-clamp-3">{{ $u->deskripsi }}</p>
                             </div>
                         </div>

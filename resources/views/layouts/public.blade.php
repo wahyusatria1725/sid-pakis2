@@ -30,9 +30,9 @@
 
     <!-- Navbar Utama (Terkunci di Paling Atas) -->
     <header x-data="{ mobileOpen: false }" class="bg-zinc-950/95 backdrop-blur-md text-white border-b border-zinc-800/80 fixed top-0 left-0 right-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-3">
 
-            <!-- KIRI: Sosial Media & Identitas Singkat Mobile -->
+            <!-- KIRI: Sosial Media -->
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ $sosmed['instagram'] }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram Desa Pakis" title="Instagram Desa Pakis"
                    class="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:bg-pink-600 hover:border-pink-600 text-zinc-300 hover:text-white flex items-center justify-center transition">
@@ -79,8 +79,14 @@
             </nav>
 
             <!-- KANAN: Nama & Logo Resmi Desa Pakis + Tombol Menu Mobile -->
-            <div class="flex items-center gap-3 shrink-0">
-                <a href="{{ route('public.home') }}" class="flex items-center gap-3 text-right group">
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <a href="{{ route('public.home') }}" class="flex items-center gap-2.5 sm:gap-3 text-right group">
+                    <div class="sm:hidden">
+                        <div class="font-extrabold text-xs tracking-wide uppercase text-white leading-tight">
+                            Desa Pakis
+                        </div>
+                        <div class="text-[10px] text-zinc-400">Tayu, Pati</div>
+                    </div>
                     <div class="hidden sm:block">
                         <div class="font-extrabold text-xs sm:text-sm tracking-wide uppercase text-white group-hover:text-amber-400 transition">
                             Pemerintah Desa Pakis
@@ -88,7 +94,7 @@
                         <div class="text-[11px] text-zinc-400">Kecamatan Tayu, Kabupaten Pati</div>
                     </div>
                     <div class="bg-white p-1 rounded-xl shadow-md border border-zinc-700/50 group-hover:scale-105 transition">
-                        <img src="{{ asset('images/logo-desa.jpg') }}" alt="Logo Desa Pakis" class="h-10 sm:h-11 w-auto object-contain rounded-lg">
+                        <img src="{{ asset('images/logo-desa.jpg') }}" alt="Logo Desa Pakis" class="h-9 sm:h-11 w-auto object-contain rounded-lg">
                     </div>
                 </a>
 
@@ -101,7 +107,7 @@
         </div>
 
         <!-- Drawer Menu Mobile & Tablet -->
-        <div x-show="mobileOpen" x-cloak x-transition class="xl:hidden border-t border-zinc-800 bg-zinc-950 px-4 py-4 space-y-2 text-xs font-semibold">
+        <div x-show="mobileOpen" x-cloak x-transition class="xl:hidden border-t border-zinc-800 bg-zinc-950 px-4 py-4 space-y-2.5 text-xs font-semibold max-h-[calc(100vh-5rem)] overflow-y-auto">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <a href="{{ route('public.home') }}" class="px-3.5 py-2.5 rounded-xl {{ request()->routeIs('public.home') ? 'bg-white text-zinc-950' : 'bg-zinc-900 text-zinc-200' }}">Beranda</a>
                 <a href="{{ route('public.profil') }}" class="px-3.5 py-2.5 rounded-xl {{ request()->routeIs('public.profil') ? 'bg-white text-zinc-950' : 'bg-zinc-900 text-zinc-200' }}">Profil &amp; Sejarah</a>
@@ -153,8 +159,8 @@
                     Portal resmi pelayanan administrasi kependudukan mandiri berbasis NIK, transparansi APBDes, pelestarian sejarah lokal, direktori UMKM, serta aspirasi warga Desa Pakis.
                 </p>
                 <div class="text-xs text-zinc-400 space-y-1.5">
-                    <p><strong class="text-zinc-200">Alamat Balai Desa:</strong> Jl. Raya Tayu–Pati Km. 23,2, Desa Pakis, Kode Pos 59155</p>
-                    <p><strong class="text-zinc-200">Jam Pelayanan Loket:</strong> Senin – Jumat (08.00 – 14.00 WIB)</p>
+                    <p><strong class="text-zinc-200">Alamat Balai Desa:</strong> Jl. Raya Tayu&ndash;Pati Km. 23,2, Desa Pakis, Kode Pos 59155</p>
+                    <p><strong class="text-zinc-200">Jam Pelayanan Loket:</strong> Senin &ndash; Jumat (08.00 &ndash; 14.00 WIB)</p>
                     <p><strong class="text-zinc-200">Koordinat Kantor Desa:</strong> -6.566412, 111.039116 (12 mdpl)</p>
                 </div>
             </div>

@@ -7,6 +7,7 @@ use App\Models\Berita;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\Pengaduan;
+use App\Models\Sekolah;
 use App\Models\UmkmDesa;
 use App\Models\Wilayah;
 use Illuminate\Http\RedirectResponse;
@@ -61,8 +62,9 @@ class PublicController extends Controller
     {
         $wilayah = Wilayah::orderBy('rw')->orderBy('rt')->get();
         $dusunList = $wilayah->pluck('dusun')->unique()->values();
+        $sekolahs = Sekolah::orderBy('jenjang')->orderBy('nama_sekolah')->get();
 
-        return view('public.profil', compact('wilayah', 'dusunList'));
+        return view('public.profil', compact('wilayah', 'dusunList', 'sekolahs'));
     }
 
     public function beritaIndex(Request $request): View
@@ -223,7 +225,6 @@ class PublicController extends Controller
 
         if ($request->filled('tiket')) {
             $input = trim((string) $request->tiket);
-            // Jika input adalah 16 digit NIK, otomatis lacak via SHA-256 nik_hash
             if (preg_match('/^\d{16}$/', $input)) {
                 $mode = 'nik';
                 $hash = hash('sha256', $input);

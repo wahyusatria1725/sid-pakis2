@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Sekolah;
 
 class AdminController extends Controller
 {
@@ -248,4 +249,57 @@ class AdminController extends Controller
 
         return $candidate;
     }
+
+public function sekolahIndex()
+{
+    $sekolah = Sekolah::latest()->get();
+    return view('admin.sekolah.index', compact('sekolah'));
+}
+
+public function sekolahStore(Request $request)
+{
+    $validated = $request->validate([
+        'nama'           => 'required|string|max:255',
+        'jenjang'        => 'required|in:PAUD/TK,SD/MI,SMP/MTs,SMA/SMK/MA,Lainnya',
+        'status'         => 'required|in:Negeri,Swasta',
+        'npsn'           => 'nullable|string|max:20',
+        'alamat'         => 'nullable|string|max:255',
+        'kepala_sekolah' => 'nullable|string|max:255',
+        'jumlah_siswa'   => 'nullable|integer|min:0',
+        'latitude'       => 'nullable|numeric|between:-90,90',
+        'longitude'      => 'nullable|numeric|between:-180,180',
+    ]);
+
+    $validated['jumlah_siswa'] = $validated['jumlah_siswa'] ?? 0;
+    Sekolah::create($validated);
+
+    return back()->with('success', 'Data sekolah berhasil ditambahkan.');
+}
+
+public function sekolahUpdate(Request $request, Sekolah $sekolah)
+{
+    $validated = $request->validate([
+        'nama'           => 'required|string|max:255',
+        'jenjang'        => 'required|in:PAUD/TK,SD/MI,SMP/MTs,SMA/SMK/MA,Lainnya',
+        'status'         => 'required|in:Negeri,Swasta',
+        'npsn'           => 'nullable|string|max:20',
+        'alamat'         => 'nullable|string|max:255',
+        'kepala_sekolah' => 'nullable|string|max:255',
+        'jumlah_siswa'   => 'nullable|integer|min:0',
+        'latitude'       => 'nullable|numeric|between:-90,90',
+        'longitude'      => 'nullable|numeric|between:-180,180',
+    ]);
+
+    $validated['jumlah_siswa'] = $validated['jumlah_siswa'] ?? 0;
+    $sekolah->update($validated);
+
+    return back()->with('success', 'Data sekolah berhasil diperbarui.');
+}
+
+public function sekolahDestroy(Sekolah $sekolah)
+{
+    $sekolah->delete();
+    return back()->with('success', 'Data sekolah berhasil dihapus.');
+}
+
 }

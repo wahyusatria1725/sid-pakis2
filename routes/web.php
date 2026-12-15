@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\SekolahController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\Warga\WargaController;
@@ -46,6 +47,9 @@ Route::middleware(['auth', 'role:admin,kades'])->prefix('admin')->name('admin.')
     Route::delete('/apbdes/{apbdes}', [AdminController::class, 'destroyApbdes'])->name('apbdes.destroy');
     Route::post('/umkm', [AdminController::class, 'storeUmkm'])->name('umkm.store');
     Route::delete('/umkm/{umkm}', [AdminController::class, 'destroyUmkm'])->name('umkm.destroy');
+
+    // Kelola Data Sekolah
+    Route::resource('sekolah', SekolahController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {
