@@ -14,12 +14,19 @@
     namaFile: '',
     ukuranFile: '',
     previewUrl: null,
-    pilihFoto(event) {
+    pilihFoto(event, sumber) {
         const file = event.target.files[0];
         if (!file) {
-            this.hapusFoto();
             return;
         }
+
+        // Kosongkan input lainnya agar hanya 1 file yang dikirim
+        if (sumber === 'kamera' && this.$refs.inputGaleri) {
+            this.$refs.inputGaleri.value = '';
+        } else if (sumber === 'galeri' && this.$refs.inputKamera) {
+            this.$refs.inputKamera.value = '';
+        }
+
         this.namaFile = file.name;
         this.ukuranFile = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
 
@@ -41,7 +48,8 @@
         this.namaFile = '';
         this.ukuranFile = '';
         this.previewUrl = null;
-        this.$refs.inputFoto.value = '';
+        if (this.$refs.inputKamera) this.$refs.inputKamera.value = '';
+        if (this.$refs.inputGaleri) this.$refs.inputGaleri.value = '';
     }
 }">
     <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-zinc-200">
@@ -129,34 +137,61 @@
                 <textarea name="isi_laporan" rows="4" required class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">{{ old('isi_laporan') }}</textarea>
             </div>
 
-            <!-- Upload Foto dari Kamera atau Galeri (Semua Format Gambar Termasuk HEIC) -->
+            <!-- Upload Foto: Tombol Kamera Langsung & Tombol Galeri Terpisah -->
             <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1.5">
                     Foto Bukti Pendukung <span class="font-normal text-zinc-400">(Opsional &bull; Maks. 20 MB)</span>
                 </label>
 
+                <!-- Input Khusus Kamera Langsung -->
                 <input
-                    x-ref="inputFoto"
+                    x-ref="inputKamera"
                     type="file"
                     name="foto_bukti"
-                    id="foto_bukti"
-                    accept="image/*,.heic,.heif"
-                    @change="pilihFoto($event)"
+                    accept="image/*"
+                    capture="environment"
+                    @change="pilihFoto($event, 'kamera')"
                     class="hidden"
                 >
 
-                <button
-                    type="button"
-                    @click="$refs.inputFoto.click()"
-                    class="w-full border-2 border-dashed border-zinc-300 hover:border-red-500 bg-zinc-50 hover:bg-red-50/40 rounded-xl p-4 text-center transition cursor-pointer"
+                <!-- Input Khusus Galeri / Semua Format Gambar -->
+                <input
+                    x-ref="inputGaleri"
+                    type="file"
+                    name="foto_bukti"
+                    accept="image/*,.heic,.heif"
+                    @change="pilihFoto($event, 'galeri')"
+                    class="hidden"
                 >
-                    <div class="text-xs font-bold text-zinc-800">
-                        Ambil Foto dari Kamera atau Pilih dari Galeri
-                    </div>
-                    <div class="text-[11px] text-zinc-500 mt-1">
-                        Mendukung semua format gambar (JPG, JPEG, PNG, WEBP, HEIC, HEIF, GIF, BMP)
-                    </div>
-                </button>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                        type="button"
+                        @click="$refs.inputKamera.click()"
+                        class="flex items-center justify-center gap-2 border-2 border-zinc-900 bg-zinc-900 hover:bg-red-600 hover:border-red-600 text-white rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Ambil Foto (Kamera)</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        @click="$refs.inputGaleri.click()"
+                        class="flex items-center justify-center gap-2 border-2 border-dashed border-zinc-300 hover:border-red-500 bg-zinc-50 hover:bg-red-50/40 text-zinc-800 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Pilih dari Galeri</span>
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-zinc-500 mt-1.5">
+                    Mendukung semua format gambar (JPG, JPEG, PNG, WEBP, HEIC, HEIF, GIF, BMP).
+                </p>
 
                 <!-- Pratinjau File Terpilih -->
                 <div x-show="namaFile !== ''" x-cloak class="mt-3 p-3 bg-zinc-50 border border-zinc-200 rounded-xl flex items-center justify-between gap-3">
