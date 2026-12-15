@@ -9,7 +9,41 @@
     </div>
 </div>
 
-<div class="max-w-3xl mx-auto px-4 py-10" x-data="{ tipe: 'anonim' }">
+<div class="max-w-3xl mx-auto px-4 py-10" x-data="{
+    tipe: '{{ old('tipe_identitas', 'anonim') }}',
+    namaFile: '',
+    ukuranFile: '',
+    previewUrl: null,
+    pilihFoto(event) {
+        const file = event.target.files[0];
+        if (!file) {
+            this.hapusFoto();
+            return;
+        }
+        this.namaFile = file.name;
+        this.ukuranFile = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+        if (this.previewUrl) {
+            URL.revokeObjectURL(this.previewUrl);
+        }
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (['heic', 'heif'].includes(ext)) {
+            this.previewUrl = null;
+        } else {
+            this.previewUrl = URL.createObjectURL(file);
+        }
+    },
+    hapusFoto() {
+        if (this.previewUrl) {
+            URL.revokeObjectURL(this.previewUrl);
+        }
+        this.namaFile = '';
+        this.ukuranFile = '';
+        this.previewUrl = null;
+        this.$refs.inputFoto.value = '';
+    }
+}">
     <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-zinc-200">
         @if($errors->any())
             <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mb-6 text-xs">
@@ -43,37 +77,37 @@
 
             <!-- Opsi Enkripsi SHA-256 untuk Mode Anonim -->
             <div x-show="tipe === 'anonim'" class="bg-zinc-50 p-5 rounded-xl border border-zinc-200">
-                <label class="block text-xs font-bold text-zinc-900">NIK untuk Pelacakan Riwayat (Opsional & Terenkripsi SHA-256)</label>
+                <label class="block text-xs font-bold text-zinc-900">NIK untuk Pelacakan Riwayat (Opsional &amp; Terenkripsi SHA-256)</label>
                 <p class="text-xs text-zinc-500 mt-1 mb-3 leading-relaxed">
                     Jika diisi, NIK diubah menjadi kode hash satu arah sehingga <strong>tidak terlihat di dashboard Admin</strong>, namun Anda tetap bisa melacak seluruh riwayat pengaduan cukup dengan mengetikkan NIK tanpa menghafal Kode Tiket.
                 </p>
-                <input type="text" name="nik_pelacak" maxlength="16" placeholder="Masukkan 16 digit NIK (opsional)" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
+                <input type="text" name="nik_pelacak" value="{{ old('nik_pelacak') }}" maxlength="16" placeholder="Masukkan 16 digit NIK (opsional)" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
             </div>
 
             <div x-show="tipe === 'nama' || tipe === 'nik_nama'">
                 <label class="block text-xs font-bold text-zinc-700 mb-1.5">Nama Lengkap Pelapor</label>
-                <input type="text" name="nama_pelapor" value="{{ auth()->user()->name ?? '' }}" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
+                <input type="text" name="nama_pelapor" value="{{ old('nama_pelapor', auth()->user()->name ?? '') }}" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
             </div>
 
             <div x-show="tipe === 'nik' || tipe === 'nik_nama'">
                 <label class="block text-xs font-bold text-zinc-700 mb-1.5">NIK Pelapor (16 Digit)</label>
-                <input type="text" name="nik_pelapor" maxlength="16" value="{{ auth()->user()->nik ?? '' }}" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
+                <input type="text" name="nik_pelapor" maxlength="16" value="{{ old('nik_pelapor', auth()->user()->nik ?? '') }}" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
             </div>
 
             <div class="grid md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-zinc-700 mb-1.5">Kategori Laporan</label>
                     <select name="kategori" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
-                        <option value="Infrastruktur & Jalan">Infrastruktur & Jalan</option>
-                        <option value="Pelayanan Publik">Pelayanan Publik</option>
-                        <option value="Bantuan Sosial">Bantuan Sosial</option>
-                        <option value="Keamanan & Lingkungan">Keamanan & Lingkungan</option>
-                        <option value="Lainnya">Lainnya</option>
+                        <option value="Infrastruktur & Jalan" @selected(old('kategori') === 'Infrastruktur & Jalan')>Infrastruktur &amp; Jalan</option>
+                        <option value="Pelayanan Publik" @selected(old('kategori') === 'Pelayanan Publik')>Pelayanan Publik</option>
+                        <option value="Bantuan Sosial" @selected(old('kategori') === 'Bantuan Sosial')>Bantuan Sosial</option>
+                        <option value="Keamanan & Lingkungan" @selected(old('kategori') === 'Keamanan & Lingkungan')>Keamanan &amp; Lingkungan</option>
+                        <option value="Lainnya" @selected(old('kategori') === 'Lainnya')>Lainnya</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-zinc-700 mb-1.5">Lokasi Kejadian (Dusun / RT / RW)</label>
-                    <input type="text" name="lokasi" list="daftarDusunPakis" placeholder="Contoh: Dukuh Geta'an RW 05 / Dukuh Krajan RT 02 RW 01" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
+                    <input type="text" name="lokasi" value="{{ old('lokasi') }}" list="daftarDusunPakis" placeholder="Contoh: Dukuh Geta'an RW 05 / Dukuh Krajan RT 02 RW 01" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
                     <datalist id="daftarDusunPakis">
                         @foreach($wilayah ?? [] as $w)
                             <option value="{{ $w->dusun }} RT {{ $w->rt }} / RW {{ $w->rw }}">
@@ -87,17 +121,67 @@
 
             <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1.5">Judul Pengaduan</label>
-                <input type="text" name="judul" required class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
+                <input type="text" name="judul" value="{{ old('judul') }}" required class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1.5">Isi Detail Laporan</label>
-                <textarea name="isi_laporan" rows="4" required class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600"></textarea>
+                <textarea name="isi_laporan" rows="4" required class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">{{ old('isi_laporan') }}</textarea>
             </div>
 
+            <!-- Upload Foto dari Kamera atau Galeri (Semua Format Gambar Termasuk HEIC) -->
             <div>
-                <label class="block text-xs font-bold text-zinc-700 mb-1.5">Foto Bukti Pendukung (Opsional, Maks 2MB)</label>
-                <input type="file" name="foto_bukti" accept="image/*" class="text-xs text-zinc-600">
+                <label class="block text-xs font-bold text-zinc-700 mb-1.5">
+                    Foto Bukti Pendukung <span class="font-normal text-zinc-400">(Opsional &bull; Maks. 20 MB)</span>
+                </label>
+
+                <input
+                    x-ref="inputFoto"
+                    type="file"
+                    name="foto_bukti"
+                    id="foto_bukti"
+                    accept="image/*,.heic,.heif"
+                    @change="pilihFoto($event)"
+                    class="hidden"
+                >
+
+                <button
+                    type="button"
+                    @click="$refs.inputFoto.click()"
+                    class="w-full border-2 border-dashed border-zinc-300 hover:border-red-500 bg-zinc-50 hover:bg-red-50/40 rounded-xl p-4 text-center transition cursor-pointer"
+                >
+                    <div class="text-xs font-bold text-zinc-800">
+                        Ambil Foto dari Kamera atau Pilih dari Galeri
+                    </div>
+                    <div class="text-[11px] text-zinc-500 mt-1">
+                        Mendukung semua format gambar (JPG, JPEG, PNG, WEBP, HEIC, HEIF, GIF, BMP)
+                    </div>
+                </button>
+
+                <!-- Pratinjau File Terpilih -->
+                <div x-show="namaFile !== ''" x-cloak class="mt-3 p-3 bg-zinc-50 border border-zinc-200 rounded-xl flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <template x-if="previewUrl">
+                            <img :src="previewUrl" alt="Pratinjau foto bukti" class="w-12 h-12 rounded-lg object-cover border border-zinc-300 shrink-0">
+                        </template>
+                        <template x-if="!previewUrl">
+                            <div class="w-12 h-12 rounded-lg bg-zinc-900 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+                                FOTO
+                            </div>
+                        </template>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-zinc-900 truncate" x-text="namaFile"></div>
+                            <div class="text-[11px] text-zinc-500" x-text="ukuranFile"></div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        @click="hapusFoto()"
+                        class="text-xs font-bold text-red-600 hover:text-red-700 px-2.5 py-1 rounded-lg hover:bg-red-50 shrink-0 transition"
+                    >
+                        Hapus
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-3.5 rounded-xl font-bold text-sm transition shadow-sm">

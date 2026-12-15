@@ -160,7 +160,10 @@ class PublicController extends Controller
             'judul' => ['required', 'string', 'max:255'],
             'isi_laporan' => ['required', 'string'],
             'lokasi' => ['nullable', 'string', 'max:255'],
-            'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:10240'],
+            'foto_bukti' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,heic,heif,tiff,svg', 'max:20480'],
+        ], [
+            'foto_bukti.mimes' => 'Format file harus berupa gambar (JPG, JPEG, PNG, WEBP, HEIC, HEIF, GIF, atau BMP).',
+            'foto_bukti.max' => 'Ukuran foto bukti tidak boleh lebih dari 20 MB.',
         ]);
 
         $namaPelapor = null;
