@@ -9,8 +9,31 @@
     </div>
 </div>
 
+@php
+    $opsiLokasi = collect($wilayah ?? [])
+        ->map(fn ($w) => "{$w->dusun} RT {$w->rt} / RW {$w->rw}")
+        ->merge([
+            'Balai Desa Pakis',
+            'Area Pasar Desa Pakis',
+            'Sekitar PG Pakis Baru / Jl. Raya Tayu–Pati',
+            'SD Negeri Pakis 01',
+            'SD Negeri Pakis 02',
+            'Masjid Asasut Taqwa Pakis',
+        ])
+        ->unique()
+        ->values();
+@endphp
+
 <div class="max-w-3xl mx-auto px-4 py-10" x-data="{
     tipe: '{{ old('tipe_identitas', 'anonim') }}',
+    lokasi: @js(old('lokasi', '')),
+    bukaLokasi: false,
+    daftarLokasi: @js($opsiLokasi),
+    get lokasiTersaring() {
+        const q = this.lokasi.trim().toLowerCase();
+        if (!q) return this.daftarLokasi;
+        return this.daftarLokasi.filter(item => item.toLowerCase().includes(q));
+    },
     namaFile: '',
     ukuranFile: '',
     previewUrl: null,
@@ -20,7 +43,6 @@
             return;
         }
 
-        // Kosongkan input lainnya agar hanya 1 file yang dikirim
         if (sumber === 'kamera' && this.$refs.inputGaleri) {
             this.$refs.inputGaleri.value = '';
         } else if (sumber === 'galeri' && this.$refs.inputKamera) {
@@ -113,17 +135,67 @@
                         <option value="Lainnya" @selected(old('kategori') === 'Lainnya')>Lainnya</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-zinc-700 mb-1.5">Lokasi Kejadian (Dusun / RT / RW)</label>
-                    <input type="text" name="lokasi" value="{{ old('lokasi') }}" list="daftarDusunPakis" placeholder="Contoh: Dukuh Geta'an RW 05 / Dukuh Krajan RT 02 RW 01" class="w-full border-zinc-300 rounded-xl text-sm focus:border-red-600 focus:ring-red-600">
-                    <datalist id="daftarDusunPakis">
-                        @foreach($wilayah ?? [] as $w)
-                            <option value="{{ $w->dusun }} RT {{ $w->rt }} / RW {{ $w->rw }}">
-                        @endforeach
-                        <option value="Area Pasar Desa Pakis">
-                        <option value="Sekitar PG Pakis Baru / Jl. Raya Tayu–Pati">
-                        <option value="SDN Pakis 01 / SDN Pakis 02">
-                    </datalist>
+
+                <!-- Combo Box Lokasi Kejadian: Bisa Langsung Pilih dari Daftar maupun Ketik Manual -->
+                <div class="relative" @click.outside="bukaLokasi = false">
+                    <label class="block text-xs font-bold text-zinc-700 mb-1.5">
+                        Lokasi Kejadian <span class="font-normal text-zinc-400">(Pilih atau ketik sendiri)</span>
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="text"
+                            name="lokasi"
+                            x-model="lokasi"
+                            @focus="bukaLokasi = true"
+                            @input="bukaLokasi = true"
+                            autocomplete="off"
+                            placeholder="Ketuk untuk memilih atau ketik lokasi..."
+                            class="w-full border-zinc-300 rounded-xl text-sm pr-16 focus:border-red-600 focus:ring-red-600"
+                        >
+                        <div class="absolute inset-y-0 right-0 flex items-center gap-1 pr-2.5">
+                            <button
+                                type="button"
+                                x-show="lokasi.length > 0"
+                                @click="lokasi = ''; bukaLokasi = true"
+                                title="Hapus teks lokasi"
+                                class="text-zinc-400 hover:text-red-600 p-1 text-xs font-bold"
+                            >
+                                &times;
+                            </button>
+                            <button
+                                type="button"
+                                @click="bukaLokasi = !bukaLokasi"
+                                title="Buka daftar lokasi"
+                                class="text-zinc-500 hover:text-zinc-900 p-1"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform" :class="bukaLokasi ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Pilihan Lokasi Otomatis -->
+                    <div
+                        x-show="bukaLokasi"
+                        x-cloak
+                        class="absolute z-30 mt-1.5 w-full bg-white border border-zinc-200 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-zinc-100"
+                    >
+                        <template x-for="(item, idx) in lokasiTersaring" :key="idx">
+                            <button
+                                type="button"
+                                @click="lokasi = item; bukaLokasi = false"
+                                class="w-full text-left px-3.5 py-2.5 text-xs text-zinc-700 hover:bg-red-50 hover:text-red-700 transition flex items-center justify-between gap-2"
+                            >
+                                <span x-text="item"></span>
+                                <span x-show="lokasi === item" class="text-[10px] font-bold text-red-600">Terpilih</span>
+                            </button>
+                        </template>
+
+                        <div x-show="lokasiTersaring.length === 0" class="px-3.5 py-2.5 text-xs text-zinc-500">
+                            Menggunakan lokasi ketikan manual: <strong class="text-zinc-800" x-text="lokasi"></strong>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -143,7 +215,6 @@
                     Foto Bukti Pendukung <span class="font-normal text-zinc-400">(Opsional &bull; Maks. 20 MB)</span>
                 </label>
 
-                <!-- Input Khusus Kamera Langsung -->
                 <input
                     x-ref="inputKamera"
                     type="file"
@@ -154,7 +225,6 @@
                     class="hidden"
                 >
 
-                <!-- Input Khusus Galeri / Semua Format Gambar -->
                 <input
                     x-ref="inputGaleri"
                     type="file"
