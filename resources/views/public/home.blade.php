@@ -21,10 +21,16 @@
                 caption: 'Kirab Budaya & Tumpeng Hasil Bumi RW 05 Dukuh Geta\'an di depan SDN Pakis 02'
             },
             {
-                image: '{{ asset('images/pg-pakis-1879.svg') }}',
+                image: '{{ asset('images/tugu-desa-pakis.jpg') }}',
+                badge: 'Dokumentasi Asli Desa Pakis',
+                caption: 'Jejak Sejarah Monumen Tugu Desa Pakis'
+            },
+            {
+                image: '{{ asset('images/pg-pakis-baru.jpg') }}',
                 badge: 'Jejak Sejarah 1879 & 1907',
-                caption: 'Ilustrasi Arsip Kawasan PG Pakis Baru (1879) & Sentra Ekonomi Pasar Pakis (1907)'
+                caption: 'Arsip Kawasan PG Pakis Baru (1879) & Sentra Ekonomi Pasar Pakis (1907)'
             }
+
         ],
         timer: null,
         start() {
@@ -51,7 +57,7 @@
     <template x-for="(slide, index) in slides" :key="index">
         <div
             class="absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out"
-            :class="active === index ? 'opacity-55 scale-105' : 'opacity-0 scale-100'"
+            :class="active === index ? 'opacity-99 scale-105' : 'opacity-0 scale-100'"
             :style="`background-image: url('${slide.image}');`"
         ></div>
     </template>
