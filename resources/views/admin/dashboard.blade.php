@@ -11,6 +11,12 @@
             <p class="text-xs text-zinc-400 mt-1">{{ auth()->user()->name }} &bull; Peran: {{ strtoupper(auth()->user()->role) }} &bull; Kode Wilayah 33.18.19.2004</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <a href="{{ route('admin.dukuh.index') }}" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 px-4 py-2.5 rounded-full text-xs font-extrabold transition">
+                Kelola Data Dukuh
+            </a>
+            <a href="{{ route('admin.ibadah.index') }}" class="bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-2.5 rounded-full text-xs font-extrabold transition">
+                Kelola Tempat Ibadah
+            </a>
             <a href="{{ route('admin.sekolah.index') }}" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 px-4 py-2.5 rounded-full text-xs font-extrabold transition">
                 Kelola Data Sekolah
             </a>
@@ -52,7 +58,7 @@
         <button type="button" @click="tab = 'warga'" :class="tab === 'warga' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-4 sm:px-5 py-2.5 rounded-full transition">2. Verifikasi NIK Warga ({{ $wargaList->count() }})</button>
         <button type="button" @click="tab = 'pengaduan'" :class="tab === 'pengaduan' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-4 sm:px-5 py-2.5 rounded-full transition">3. Pengaduan Privat ({{ $pengaduanList->count() }})</button>
         <button type="button" @click="tab = 'penduduk'" :class="tab === 'penduduk' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-4 sm:px-5 py-2.5 rounded-full transition">4. Data &amp; Import Penduduk</button>
-        <button type="button" @click="tab = 'publikasi'" :class="tab === 'publikasi' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-4 sm:px-5 py-2.5 rounded-full transition">5. Berita, APBDes, UMKM &amp; Sekolah</button>
+        <button type="button" @click="tab = 'publikasi'" :class="tab === 'publikasi' ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 border border-zinc-200'" class="px-4 sm:px-5 py-2.5 rounded-full transition">5. Berita, APBDes, UMKM &amp; Fasilitas</button>
     </div>
 
     <!-- TAB 1: MANAJEMEN SURAT -->
@@ -399,18 +405,18 @@
         </div>
     </div>
 
-    <!-- TAB 5: PUBLIKASI BERITA, APBDES, UMKM & DATA SEKOLAH -->
+    <!-- TAB 5: PUBLIKASI BERITA, APBDES, UMKM & FASILITAS DESA -->
     <div x-show="tab === 'publikasi'" x-cloak class="space-y-6 sm:space-y-8">
-        <!-- Banner Pintas Kelola Data Sekolah -->
+        <!-- Banner Pintas Kelola Sekolah & Tempat Ibadah -->
         <div class="bg-zinc-900 text-white p-5 sm:p-6 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Fasilitas Pendidikan Desa</span>
-                <h3 class="font-serif-title text-lg sm:text-xl font-bold mt-0.5">Kelola Data Sekolah &amp; Foto Gedung</h3>
-                <p class="text-xs text-zinc-400 mt-1">Tambah, edit, atur pemotongan foto (16:9), atau hapus data PAUD/TK/SD/MI/SMP yang tampil di halaman Profil Desa.</p>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Fasilitas Pendidikan &amp; Keagamaan</span>
+                <h3 class="font-serif-title text-lg sm:text-xl font-bold mt-0.5">Kelola Data Sekolah, Masjid &amp; Mushola</h3>
+                <p class="text-xs text-zinc-400 mt-1">Tambah, edit, atur rasio foto, atau hapus data pendidikan dan sarana ibadah yang tampil di halaman Profil Desa.</p>
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
-                <a href="{{ route('admin.sekolah.create') }}" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition">+ Tambah Sekolah</a>
-                <a href="{{ route('admin.sekolah.index') }}" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition">Buka Daftar Sekolah &rarr;</a>
+                <a href="{{ route('admin.sekolah.index') }}" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">Kelola Sekolah &rarr;</a>
+                <a href="{{ route('admin.ibadah.index') }}" class="bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">Kelola Tempat Ibadah &rarr;</a>
             </div>
         </div>
 

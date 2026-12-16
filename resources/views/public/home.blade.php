@@ -261,18 +261,18 @@
                     'img' => asset('images/karnaval-tumpeng.jpg'),
                     'fallback' => asset('images/karnaval-tumpeng.jpg'),
                     'label' => 'Foto Asli Desa Pakis',
-                    'judul' => 'Sedekah Bumi & Tumpeng RW 05 Geta\'an',
-                    'ket' => 'Arak-arakan gunungan hasil bumi warga Dukuh Geta\'an melintasi area SD Negeri Pakis 02.',
+                    'judul' => 'Sedekah Bumi Desa Pakis',
+                    'ket' => 'Arak-arakan gunungan hasil bumi warga Pakis melintasi area SD Negeri Pakis 02.',
                 ],
                 [
-                    'img' => 'https://commons.wikimedia.org/wiki/Special:FilePath/Alun_Alun_Tayu.jpg?width=1000',
-                    'fallback' => asset('images/agroindustri-tebu.svg'),
-                    'label' => 'Referensi Wikimedia Commons',
-                    'judul' => 'Kawasan Kecamatan Tayu, Kab. Pati',
-                    'ket' => 'Potret pusat Kecamatan Tayu sebagai wilayah administratif pembina Desa Pakis (berjarak ±3 km).',
+                    'img' => 'images/tugu-desa-pakis.jpg',
+                    'fallback' => asset('images/tugu-desa-pakis.jpg'),
+                    'label' => 'Foto Asli Desa Pakis',
+                    'judul' => 'Kawasan Kecamatan Desa Pakis',
+                    'ket' => 'Potret pusat desa Pakis sebagai wilayah administratif pembina Desa Pakis (berjarak ±3 km).',
                 ],
                 [
-                    'img' => asset('images/pg-pakis-1879.svg'),
+                    'img' => asset('images/tampak-luar-pg.jpg'),
                     'fallback' => asset('images/pg-pakis-1879.svg'),
                     'label' => 'Ilustrasi Sejarah 1879',
                     'judul' => 'PG Pakis Baru (Suikerfabriek Pakkies)',
@@ -403,7 +403,7 @@
                     <span class="inline-block bg-zinc-900 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                         Pemerintah Desa Pakis
                     </span>
-                    <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-zinc-900 mt-2">Subiyanto</h3>
+                    <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-zinc-900 mt-2">PJ PEMERINTAH</h3>
                     <p class="text-xs text-zinc-500 mt-1">Didukung Perangkat Desa (Sekdes, Kaur, Kasi, Kadus) &amp; BPD (11 Anggota)</p>
                 </div>
             </div>

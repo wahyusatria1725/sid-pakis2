@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\DukuhController;
 use App\Http\Controllers\Admin\SekolahController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\Warga\WargaController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\TempatIbadahController;
 
 // 1. PORTAL PUBLIK (TANPA LOGIN)
 Route::get('/', [PublicController::class, 'home'])->name('public.home');
@@ -48,8 +50,10 @@ Route::middleware(['auth', 'role:admin,kades'])->prefix('admin')->name('admin.')
     Route::post('/umkm', [AdminController::class, 'storeUmkm'])->name('umkm.store');
     Route::delete('/umkm/{umkm}', [AdminController::class, 'destroyUmkm'])->name('umkm.destroy');
 
-    // Kelola Data Sekolah
+    // Kelola Data Sekolah,Dukuh & Tempat Ibadah
     Route::resource('sekolah', SekolahController::class)->except(['show']);
+    Route::resource('dukuh', DukuhController::class)->except(['show']);
+    Route::resource('ibadah', TempatIbadahController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

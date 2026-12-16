@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Models\Dukuh;
+use App\Models\TempatIbadah;
 
 class PublicController extends Controller
 {
@@ -63,10 +65,11 @@ class PublicController extends Controller
         $wilayah = Wilayah::orderBy('rw')->orderBy('rt')->get();
         $dusunList = $wilayah->pluck('dusun')->unique()->values();
         $sekolahs = Sekolah::orderBy('jenjang')->orderBy('nama_sekolah')->get();
+        $dukuhs = Dukuh::orderBy('urutan')->orderBy('nama_dukuh')->get();
+        $ibadahs = TempatIbadah::orderBy('urutan')->orderBy('nama_tempat')->get();
 
-        return view('public.profil', compact('wilayah', 'dusunList', 'sekolahs'));
+        return view('public.profil', compact('wilayah', 'dusunList', 'sekolahs', 'dukuhs', 'ibadahs'));
     }
-
     public function beritaIndex(Request $request): View
     {
         $kategori = $request->get('kategori', 'semua');

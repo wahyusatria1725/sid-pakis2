@@ -9,7 +9,7 @@
 @section('content')
 <!-- Header Hero Profil -->
 <section class="relative bg-zinc-950 text-white py-12 sm:py-16 overflow-hidden">
-    <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('{{ asset('images/gapura-desa.jpg') }}');"></div>
+    <div class="absolute inset-0 bg-cover bg-center opacity-80" style="background-image: url('{{ asset('images/gapura-desa.jpg') }}');"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/90 to-zinc-950/75"></div>
     <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
@@ -102,7 +102,7 @@
                     Desa Pakis memegang peranan penting dalam sejarah agroindustri dan perdagangan di Kawedanan Tayu sejak abad ke-19.
                 </p>
                 <div class="rounded-2xl overflow-hidden border border-zinc-800">
-                    <img src="{{ asset('images/pg-pakis-1879.svg') }}" alt="Ilustrasi Sejarah PG Pakis Baru 1879" class="w-full h-48 object-cover">
+                    <img src="{{ asset('images/tampak-luar-pg.jpg') }}" alt="Ilustrasi Sejarah PG Pakis Baru 1879" class="w-full h-48 object-cover">
                 </div>
             </div>
 
@@ -123,15 +123,17 @@
         </div>
     </section>
 
-    <!-- Fasilitas Pendidikan (DINAMIS DARI DATABASE) & Sarana Ibadah -->
+    <!-- 1. SECTION FASILITAS PENDIDIKAN -->
     <section id="pendidikan" class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-red-600">Sarana Publik Desa</span>
-                <h2 class="font-serif-title text-2xl font-bold text-zinc-900 mt-1">Fasilitas Pendidikan &amp; Keagamaan</h2>
+                <span class="text-xs font-bold uppercase tracking-widest text-red-600">Sarana Pendidikan Desa</span>
+                <h2 class="font-serif-title text-2xl font-bold text-zinc-900 mt-1">Fasilitas Pendidikan</h2>
             </div>
             @if ($sekolahs->isNotEmpty())
-                <span class="text-xs font-semibold text-zinc-500">{{ $sekolahs->count() }} Lembaga Pendidikan Terdata</span>
+                <span class="text-xs font-semibold text-zinc-500">
+                    {{ $sekolahs->count() }} Lembaga Pendidikan Terdata
+                </span>
             @endif
         </div>
 
@@ -200,16 +202,73 @@
                     <p class="text-xs text-zinc-600 mt-2 leading-relaxed">Terletak di kawasan RW 05 Dukuh Geta'an, menjadi titik sentral lintasan Kirab Budaya Sedekah Bumi.</p>
                 </div>
             @endforelse
+        </div>
+    </section>
 
-            <!-- Kartu Sarana Ibadah & Pesantren -->
-            <div class="bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Keagamaan &amp; Sosial</span>
-                    <h3 class="font-bold text-lg text-zinc-900 mt-3">Sarana Ibadah &amp; Pesantren</h3>
-                    <p class="text-xs text-zinc-500 mt-1">Masjid Desa &amp; Lembaga Pendidikan Islam</p>
-                    <p class="text-xs text-zinc-600 mt-2 leading-relaxed">Terdapat Masjid Asasut Taqwa Pakis, Masjid lingkungan Jaten/Tanggung, serta Kompleks Perguruan Islam Raudlatut Tholibin.</p>
-                </div>
+    <!-- 2. SECTION SARANA KEAGAMAAN & TEMPAT IBADAH -->
+    <section id="keagamaan" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Sarana Keagamaan &amp; Sosial</span>
+                <h2 class="font-serif-title text-2xl font-bold text-zinc-900 mt-1">Sarana Ibadah &amp; Pesantren</h2>
             </div>
+            @if ($ibadahs->isNotEmpty())
+                <span class="text-xs font-semibold text-zinc-500">
+                    {{ $ibadahs->count() }} Sarana Ibadah Terdata
+                </span>
+            @endif
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse ($ibadahs as $ibadah)
+                @php
+                    $ibadahAspect = match($ibadah->rasio_foto) {
+                        '4:3' => 'aspect-[4/3]',
+                        '1:1' => 'aspect-square',
+                        'auto' => 'max-h-72',
+                        default => 'aspect-video',
+                    };
+                @endphp
+                <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                    <div>
+                        @if ($ibadah->foto)
+                            <div class="{{ $ibadahAspect }} w-full bg-zinc-100 overflow-hidden border-b border-zinc-100">
+                                <img src="{{ asset('storage/' . $ibadah->foto) }}" alt="{{ $ibadah->nama_tempat }}" class="w-full h-full object-cover">
+                            </div>
+                        @endif
+                        <div class="p-6">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                                {{ $ibadah->jenis }}
+                            </span>
+                            <h3 class="font-bold text-lg text-zinc-900 mt-3">{{ $ibadah->nama_tempat }}</h3>
+                            @if ($ibadah->lokasi_dukuh || $ibadah->pengurus)
+                                <p class="text-xs text-zinc-500 mt-1">
+                                    {{ collect([$ibadah->lokasi_dukuh, $ibadah->pengurus])->filter()->implode(' • ') }}
+                                </p>
+                            @endif
+                            @if ($ibadah->keterangan)
+                                <p class="text-xs text-zinc-600 mt-2 leading-relaxed">{{ $ibadah->keterangan }}</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if ($ibadah->tahun_berdiri || $ibadah->kapasitas)
+                        <div class="px-6 py-3.5 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between text-[11px] font-semibold text-zinc-600">
+                            <span>Berdiri: <strong class="text-zinc-900">{{ $ibadah->tahun_berdiri ?? '-' }}</strong></span>
+                            <span>Kapasitas: <strong class="text-zinc-900">{{ $ibadah->kapasitas ? number_format($ibadah->kapasitas) . ' Jamaah' : '-' }}</strong></span>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Keagamaan &amp; Sosial</span>
+                        <h3 class="font-bold text-lg text-zinc-900 mt-3">Sarana Ibadah &amp; Pesantren</h3>
+                        <p class="text-xs text-zinc-500 mt-1">Masjid Desa &amp; Lembaga Pendidikan Islam</p>
+                        <p class="text-xs text-zinc-600 mt-2 leading-relaxed">Terdapat Masjid Asasut Taqwa Pakis, Masjid lingkungan Jaten/Tanggung, serta Kompleks Perguruan Islam Raudlatut Tholibin.</p>
+                    </div>
+                </div>
+            @endforelse
         </div>
     </section>
 
@@ -227,8 +286,140 @@
         <div id="mapPakisProfil" class="w-full h-72 sm:h-96 rounded-2xl border border-zinc-200 z-10"></div>
     </section>
 
+    <!-- Galeri & Profil Tiap Pedukuhan / Dusun (DINAMIS DARI DATABASE ADMIN) -->
+    <section id="galeri-dukuh" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-red-600">Mengenal Wilayah Pedukuhan</span>
+                <h2 class="font-serif-title text-2xl font-bold text-zinc-900 mt-1">Profil &amp; Gapura Tiap Dukuh di Desa Pakis</h2>
+                <p class="text-xs text-zinc-500 mt-1">Klik salah satu kartu dukuh untuk langsung memfilter daftar Ketua RT/RW pada tabel di bawahnya.</p>
+            </div>
+            <span class="text-xs font-semibold text-zinc-500">{{ $dukuhs->isNotEmpty() ? $dukuhs->count() : $dusunList->count() }} Pedukuhan Aktif</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse ($dukuhs as $d)
+                @php
+                    $aspectClass = match($d->rasio_foto) {
+                        '4:3' => 'aspect-[4/3]',
+                        '1:1' => 'aspect-square',
+                        'auto' => 'max-h-72',
+                        default => 'aspect-video',
+                    };
+                    $ilustrasiDukuh = "data:image/svg+xml;utf8," . rawurlencode(
+                        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' .
+                        '<rect width="800" height="450" fill="#18181b"/>' .
+                        '<rect x="170" y="135" width="44" height="245" rx="4" fill="#dc2626"/>' .
+                        '<rect x="586" y="135" width="44" height="245" rx="4" fill="#dc2626"/>' .
+                        '<path d="M192 145 Q400 65 608 145 L608 182 Q400 105 192 182 Z" fill="#f59e0b"/>' .
+                        '<text x="400" y="255" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="bold">GAPURA ' . strtoupper($d->nama_dukuh) . '</text>' .
+                        '<text x="400" y="290" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="15">Desa Pakis, Kec. Tayu, Kab. Pati</text>' .
+                        '</svg>'
+                    );
+                @endphp
+
+                <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm hover:border-red-300 transition flex flex-col justify-between group">
+                    <div>
+                        <div class="relative {{ $aspectClass }} w-full bg-zinc-900 overflow-hidden border-b border-zinc-100">
+                            <img
+                                src="{{ $d->foto_gapura ? asset('storage/' . $d->foto_gapura) : $ilustrasiDukuh }}"
+                                alt="Gapura {{ $d->nama_dukuh }}"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            >
+                            @if ($d->label_zona)
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-zinc-950/85 backdrop-blur-sm text-amber-400 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                                        {{ $d->label_zona }}
+                                    </span>
+                                </div>
+                            @endif
+                            @if ($d->cakupan_rw || $d->cakupan_rt)
+                                <div class="absolute bottom-3 right-3">
+                                    <span class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">
+                                        {{ collect([$d->cakupan_rw, $d->cakupan_rt])->filter()->implode(' • ') }}
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="p-5 space-y-2">
+                            <h3 class="font-serif-title font-bold text-lg text-zinc-900">{{ $d->nama_dukuh }}</h3>
+                            @if ($d->kepala_dusun)
+                                <p class="text-xs text-zinc-500">Kepala Dusun: <strong class="text-zinc-800">{{ $d->kepala_dusun }}</strong></p>
+                            @endif
+                            @if ($d->deskripsi)
+                                <p class="text-xs text-zinc-600 leading-relaxed">{{ $d->deskripsi }}</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-3 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between text-xs">
+                        <span class="text-[11px] text-zinc-500">
+                            @if ($d->jumlah_kk || $d->jumlah_jiwa)
+                                {{ number_format($d->jumlah_kk ?? 0) }} KK &bull; {{ number_format($d->jumlah_jiwa ?? 0) }} Jiwa
+                            @else
+                                Wilayah Desa Pakis
+                            @endif
+                        </span>
+                        <a
+                            href="#wilayah"
+                            onclick="window.dispatchEvent(new CustomEvent('pilih-dusun', { detail: @js($d->nama_dukuh) }))"
+                            class="font-bold text-red-600 hover:text-red-700 transition"
+                        >
+                            Lihat Ketua RT &darr;
+                        </a>
+                    </div>
+                </div>
+            @empty
+                @foreach ($dusunList as $dusun)
+                    @php
+                        $wilayahDusun = $wilayah->where('dusun', $dusun);
+                        $rwList = $wilayahDusun->pluck('rw')->unique()->sort()->values();
+                        $ilustrasiFallback = "data:image/svg+xml;utf8," . rawurlencode(
+                            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' .
+                            '<rect width="800" height="450" fill="#18181b"/>' .
+                            '<rect x="170" y="135" width="44" height="245" rx="4" fill="#dc2626"/>' .
+                            '<rect x="586" y="135" width="44" height="245" rx="4" fill="#dc2626"/>' .
+                            '<path d="M192 145 Q400 65 608 145 L608 182 Q400 105 192 182 Z" fill="#f59e0b"/>' .
+                            '<text x="400" y="255" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="bold">GAPURA ' . strtoupper($dusun) . '</text>' .
+                            '<text x="400" y="290" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="14">Ilustrasi Sementara &bull; Isi via Panel Admin</text>' .
+                            '</svg>'
+                        );
+                    @endphp
+                    <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video w-full bg-zinc-900 overflow-hidden border-b border-zinc-100">
+                                <img src="{{ $ilustrasiFallback }}" alt="Gapura {{ $dusun }}" class="w-full h-full object-cover">
+                                <div class="absolute bottom-3 right-3">
+                                    <span class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">
+                                        RW {{ $rwList->implode(', ') }} &bull; {{ $wilayahDusun->count() }} RT
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-5 space-y-2">
+                                <h3 class="font-serif-title font-bold text-lg text-zinc-900">{{ $dusun }}</h3>
+                                <p class="text-xs text-zinc-600 leading-relaxed">Wilayah pedukuhan {{ $dusun }}, Desa Pakis, Kecamatan Tayu, Kabupaten Pati.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 py-3 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between text-xs">
+                            <span class="text-[11px] text-zinc-400">Belum diisi admin</span>
+                            <a href="#wilayah" onclick="window.dispatchEvent(new CustomEvent('pilih-dusun', { detail: @js($dusun) }))" class="font-bold text-red-600 hover:text-red-700 transition">
+                                Lihat Ketua RT &darr;
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            @endforelse
+        </div>
+    </section>
+
     <!-- Tabel Interaktif 6 Dusun / 7 RW / 26 RT -->
-    <section id="wilayah" class="bg-white border border-zinc-200 rounded-3xl p-6 sm:p-7 shadow-sm" x-data="{ filterDusun: 'semua', cari: '' }">
+    <section
+        id="wilayah"
+        class="bg-white border border-zinc-200 rounded-3xl p-6 sm:p-7 shadow-sm"
+        x-data="{ filterDusun: 'semua', cari: '' }"
+        @pilih-dusun.window="filterDusun = $event.detail"
+    >
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
             <div>
                 <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-zinc-900">Pembagian Wilayah Administratif (6 Dusun / 7 RW / {{ $wilayah->count() }} RT)</h2>

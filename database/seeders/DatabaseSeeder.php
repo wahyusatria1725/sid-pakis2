@@ -291,7 +291,7 @@ class DatabaseSeeder extends Seeder
                 'deskripsi' => 'Pemasok hasil perkebunan tebu rakyat dan olahan gula merah tebu murni dari lahan pertanian subur sekitar kawasan PG Pakis Baru.',
                 'no_wa' => '6285711223344',
                 'alamat_dusun' => 'Dukuh Jaten RT 02 / RW 02',
-                'foto_produk' => 'images/agroindustri-tebu.svg',
+                'foto_produk' => 'images/tampak-dalam-pg.jpg',
             ],
             [
                 'nama_usaha' => 'Warung Nasi Gandul & Soto Kemiri Mbak Rina',
