@@ -96,11 +96,11 @@
         <!-- Quick Pills -->
         <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
             <span class="text-zinc-300 mr-1 hidden sm:inline">Akses Cepat:</span>
-            <a href="{{ route('register') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Daftar Akun NIK</a>
+            <a href="{{ route('public.pengaduan.create') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Pengaduan Anonim</a>
             <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Ajukan Surat Online</a>
+            <a href="{{ route('register') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Daftar Akun NIK</a>
             <a href="{{ route('public.profil') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Profil &amp; 6 Dusun</a>
             <a href="{{ route('public.apbdes.index') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Transparansi APBDes</a>
-            <a href="{{ route('public.pengaduan.create') }}" class="bg-zinc-950/70 hover:bg-red-600 border border-white/20 px-3.5 py-1.5 rounded-full text-zinc-100 backdrop-blur-sm transition">Pengaduan Anonim</a>
         </div>
 
         <!-- Bar Keterangan Foto & Navigasi Slide -->
